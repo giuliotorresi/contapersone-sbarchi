@@ -1,0 +1,47 @@
+name: Compila APK Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Strumenti
+        run: |
+          npm ci
+          pip install pillow
+      - name: Crea e prepara il progetto Android
+        env:
+          CHIAVE_FIRMA: ${{ secrets.CHIAVE_FIRMA }}
+        run: |
+          npx cap add android
+          python3 tools/prepara_android.py
+          npx cap sync android
+      - name: Compila
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk ContapersoneSbarchi.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ContapersoneSbarchi-apk
+          path: ContapersoneSbarchi.apk
+      - name: Pubblica nella pagina Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Contapersone Sbarchi – build ${{ github.run_number }}
+          body: Scarica ContapersoneSbarchi.apk sul telefono Android e aprilo per installarlo o aggiornarlo.
+          files: ContapersoneSbarchi.apk
+          make_latest: true
