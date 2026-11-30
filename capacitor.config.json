@@ -1,0 +1,6 @@
+{
+  "appId": "it.contapersone.sbarchi",
+  "appName": "Contapersone Sbarchi",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0b0f14" }
+}
