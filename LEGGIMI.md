@@ -57,30 +57,38 @@ Nella scheda dello sbarco ci sono anche **Incolla rapporto collega** (unisce dir
 
 ## Installazione
 
-Nella cartella `www/` c'è l'app completa. Ci sono due strade.
+Il progetto è su GitHub: **https://github.com/giuliotorresi/contapersone-sbarchi**. A ogni modifica dei file GitHub ricrea da solo l'app web e l'APK.
 
-### A) App web installabile – Android e iPhone (consigliata per iniziare)
-L'app va messa su un indirizzo **https**. Il modo più semplice e gratuito è GitHub:
-1. Crea un repository su github.com e carica tutto il contenuto di questa cartella (il file `.github/workflows/app-web.yml` pubblica da solo la cartella `www` su GitHub Pages).
-2. In *Settings → Pages* scegli come sorgente **GitHub Actions**.
-3. Dopo un paio di minuti l'app è su `https://<utente>.github.io/<repository>/`.
+### iPhone (e anche Android) – app web
+Apri **https://giuliotorresi.github.io/contapersone-sbarchi/**
+- **iPhone (Safari):** Condividi → **Aggiungi alla schermata Home**.
+- **Android (Chrome):** menu ⋮ → **Installa app** (o il banner «Installa»).
 
-Poi, sul telefono:
-- **Android (Chrome):** apri l'indirizzo → banner *Installa app* (oppure menu ⋮ → *Installa app*).
-- **iPhone (Safari):** apri l'indirizzo → Condividi → **Aggiungi alla schermata Home**.
+Dopo la prima apertura funziona anche senza rete e si aggiorna da sola quando c'è rete.
 
-Dopo la prima apertura l'app funziona anche senza rete.
-*Nota:* GitHub Pages gratuito richiede un repository **pubblico** (il codice è visibile, i dati degli sbarchi no: restano solo sui telefoni). Va bene anche qualsiasi altro spazio web https (basta copiare la cartella `www`).
+### Android – APK
+Apri sul telefono **https://github.com/giuliotorresi/contapersone-sbarchi/releases/latest**, scarica **ContapersoneSbarchi.apk** e aprilo (Android chiede di consentire l'installazione da questa fonte).
 
-### B) APK Android "vero"
-Il workflow `.github/workflows/apk-android.yml` compila l'APK a ogni modifica e lo mette nella pagina **Releases** del repository (file `ContapersoneSbarchi.apk`).
-1. Scarica l'APK sul telefono e aprilo; Android chiederà di consentire l'installazione da questa fonte.
-2. Gli aggiornamenti si installano sopra la versione precedente **senza perdere i dati**: tutte le versioni sono firmate con la stessa chiave (`android/app/contapersone.keystore`). Non cancellare né sostituire quel file.
+**Chiave di firma (da fare una volta, prima di distribuire l'APK):** perché ogni nuova versione si installi sopra la precedente senza perdere i dati, l'APK va firmato sempre con la stessa chiave. La chiave non sta nel repository pubblico: va salvata come segreto.
+1. Repository → **Settings → Secrets and variables → Actions → New repository secret**.
+2. Name: `CHIAVE_FIRMA` – Secret: tutto il contenuto del file `chiave-firma-contapersone.txt`.
+3. **Actions → Compila APK Android → Run workflow** per ricreare l'APK con la chiave fissa.
 
-Per compilare a mano: Node 22, JDK 21, Android SDK → `npm ci && npx cap sync android && cd android && ./gradlew assembleRelease`.
+Senza il segreto l'APK funziona lo stesso, ma ogni compilazione ha una chiave diversa: per aggiornare bisogna disinstallare (fare prima il backup).
+
+### Come è fatto il progetto
+| Percorso | Cosa contiene |
+|---|---|
+| `www/` | l'app (index.html, manifest, service worker per l'uso offline) |
+| `tools/icone.py` | disegna le icone |
+| `tools/prepara_android.py` | personalizza il progetto Android creato da Capacitor (vibrazione, schermo acceso, firma, versione, icone) |
+| `.github/workflows/` | `app-web.yml` pubblica l'app web, `apk-android.yml` compila l'APK e lo mette in Releases |
+| `package.json`, `capacitor.config.json` | configurazione (la versione dell'app è in package.json) |
+
+Compilare a mano: Node 22, JDK 21, Android SDK, Python con Pillow → `npm ci && npx cap add android && python3 tools/prepara_android.py && npx cap sync android && cd android && ./gradlew assembleRelease`.
 
 ### iPhone come app "vera" (App Store / TestFlight)
-Serve un Mac con Xcode e un account Apple Developer (99 €/anno, o l'account dell'Amministrazione): `npm i @capacitor/ios@^8 && npx cap add ios && npx cap open ios`. Finché non serve, l'app web della strada A funziona già su iPhone.
+Serve un Mac con Xcode e un account Apple Developer: `npm i @capacitor/ios@^8 && npx cap add ios && npx cap open ios`. Finché non serve, l'app web funziona già su iPhone.
 
 ---
 
@@ -89,14 +97,5 @@ Serve un Mac con Xcode e un account Apple Developer (99 €/anno, o l'account de
 - **I dati restano solo sul telefono.** Al cambio di team (DP) o di telefono: *Backup e ripristino → Crea backup* sul vecchio, *Ripristina* sul nuovo. Il ripristino aggiunge gli sbarchi mancanti senza cancellare quelli presenti.
 - **iPhone non vibra** dalle app web (limite di Apple): sull'iPhone valgono i **toni** (o la **voce**, in Impostazioni). Con l'interruttore silenzioso attivo l'iPhone può non emettere i toni.
 - Se si toglie l'app web dalla schermata Home, o si cancellano i dati del browser, i conteggi si perdono: fare un backup a fine turno.
-
-## Contenuto della cartella
-
-| Percorso | Cosa contiene |
-|---|---|
-| `www/` | l'app (index.html, manifest, service worker per l'uso offline, icone) |
-| `android/` | progetto Android (Capacitor 8) già configurato: icone, vibrazione, schermo acceso, firma |
-| `.github/workflows/` | compilazione automatica APK e pubblicazione app web |
-| `package.json`, `capacitor.config.json` | configurazione del progetto |
 
 Autore: ACC Giulio Torresi – Questura di Perugia · giulio.torresi@poliziadistato.it
