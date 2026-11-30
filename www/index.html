@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Contapersone">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Contapersone Sbarchi</title>
+<style>
+/* VOICE: strumento operativo, notturno, essenziale
+   IDEA: il contapersone meccanico a pulsante, moltiplicato per tre
+   PICTURE: tre fasce di colore pieno che riempiono lo schermo
+   COLOUR/TYPE: fondo notte, blu / magenta / ambra, cifre enormi tabulari
+   LAYOUT: elenco sbarchi a colonna; conteggio a tutto schermo, fasce dall'alto in basso */
+:root{color-scheme:dark;--bg:#0b0f14;--panel:#151b24;--panel2:#1c2430;--line:#2a3544;--ink:#eef2f7;--mute:#9aa7b8;
+--U:#2f7bff;--D:#f0386f;--M:#ffc21a;--ok:#21c065;--bad:#ff4d4d;
+--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));
+--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.view{display:none}
+.view.on{display:block}
+.page{max-width:680px;margin:0 auto;padding:calc(var(--st) + 18px) calc(var(--sr) + 16px) calc(var(--sb) + 28px) calc(var(--sl) + 16px)}
+h1{font-size:26px;line-height:1.1;margin:0}
+h2{font-size:19px;margin:26px 0 10px}
+.sub{color:var(--mute);font-size:14px;margin-top:4px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.head .grow{flex:1}
+.btn{min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,.band:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.pri{background:var(--U);border-color:var(--U);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#04170b}
+.btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.ghost{background:transparent}
+.btn.big{width:100%;min-height:76px;font-size:22px;letter-spacing:.02em;border-radius:16px}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1 1 140px}
+.ico{width:22px;height:22px;flex:none}
+.banner{background:#3a2a05;border:1px solid #6b4e0c;color:#ffe2a0;padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:14px}
+.banner b{color:#fff}
+/* elenco */
+.list{display:grid;gap:10px;margin-top:18px}
+.cw{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px}
+.cw .edit{border-radius:16px;font-size:14px;padding:6px;flex-direction:column;gap:2px;line-height:1.15}
+.card{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.card.live{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.card .t{font-weight:750;font-size:17px}
+.card .m{color:var(--mute);font-size:14px;grid-column:1}
+.card .tot{grid-row:1/4;grid-column:2;text-align:right;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.card .tot small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.U{background:color-mix(in srgb,var(--U) 25%,transparent);color:#9cc0ff}
+.chip.D{background:color-mix(in srgb,var(--D) 25%,transparent);color:#ffa3bf}
+.chip.M{background:color-mix(in srgb,var(--M) 22%,transparent);color:#ffdd7a}
+.tag{font-size:11px;font-weight:800;letter-spacing:.06em;color:#04170b;background:var(--ok);padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.empty{color:var(--mute);text-align:center;padding:40px 10px;border:1px dashed var(--line);border-radius:16px}
+/* form */
+label.f{display:block;margin:14px 0}
+label.f span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;min-height:50px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:17px}
+textarea{min-height:90px;resize:vertical}
+/* conteggio */
+#v-conta.on{display:grid;position:fixed;inset:0;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;
+padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) calc(var(--sl) + 8px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.bar .btn{min-height:52px;padding:8px 14px}
+.totbox{text-align:center;line-height:1.05}
+.totbox .lbl{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.totbox .v{font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
+#undo{border-color:#5a6577;font-size:17px}
+.band{position:relative;border:0;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;color:#fff;
+font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filter .07s}
+.band .lab{font-size:clamp(22px,7vw,44px);letter-spacing:.03em}
+.band .num{font-size:clamp(60px,min(24vw,15vh),170px);font-variant-numeric:tabular-nums;line-height:1}
+.band.U{background:var(--U)}.band.D{background:var(--D)}.band.M{background:var(--M);color:#1d1500}
+.band.hit{filter:brightness(1.4);transform:scale(.985)}
+.band .plus{position:absolute;left:6vw;bottom:8px;font-size:12px;font-weight:700;opacity:.75;letter-spacing:.04em}
+#last{font-size:14px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#veil{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,12,.78);z-index:5;text-align:center;padding:24px}
+#veil.on{display:grid}
+#veil .k{width:150px;height:150px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;margin:0 auto 16px;font-weight:800;font-size:18px;position:relative;touch-action:none}
+#veil .k::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:6px solid var(--ok);clip-path:inset(0 100% 0 0);}
+#veil .k.hold::after{animation:fill 1.5s linear forwards}
+@keyframes fill{to{clip-path:inset(0 0 0 0)}}
+@media (orientation:landscape) and (max-height:560px){
+ #v-conta.on{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #v-conta .bar{grid-column:1/-1}
+ .band{flex-direction:column;justify-content:center;gap:4px;padding:0 10px}
+ .band .num{font-size:clamp(56px,22vh,140px)}
+ .band .lab{font-size:clamp(18px,6vh,30px)}
+ .band .plus{display:none}
+}
+/* scheda */
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 56px 76px 56px;gap:8px;align-items:center;padding:10px;border-radius:14px;background:var(--panel);margin:8px 0;border-left:8px solid}
+.step.U{border-color:var(--U)}.step.D{border-color:var(--D)}.step.M{border-color:var(--M)}
+.step b{font-size:18px}
+.step .n{text-align:center;font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
+.step .btn{min-height:52px;padding:0;font-size:26px}
+.totale{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px;border-top:1px solid var(--line);margin-top:6px}
+.totale b{font-size:40px;font-variant-numeric:tabular-nums}
+.meta{color:var(--mute);font-size:14px}
+.seg{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:10px}
+.seg .btn.on{background:var(--U);border-color:var(--U);color:#fff}
+.blocco{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin:12px 0}
+.blocco pre{margin:0 0 10px;white-space:pre-wrap;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.blocco.gen{border-color:var(--ok)}
+.dest{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer}
+.dest input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.dest small{display:block;color:var(--mute)}
+.orari{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.orari div{background:var(--panel);border-radius:14px;padding:10px 12px}
+.orari small{display:block;color:var(--mute);font-size:13px}
+.orari b{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.orari .d{font-size:12px;color:var(--mute)}
+.orari .fine b{color:var(--ok)}
+.step .n{background:transparent;border:1px dashed transparent;border-radius:10px;min-height:52px}
+.step .n:active{border-color:var(--line)}
+.parte{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px;border-radius:14px;background:var(--panel);margin:8px 0}
+.parte .pt{font-size:28px;font-weight:850;font-variant-numeric:tabular-nums}
+.parte .row{grid-column:1/-1;margin:0}
+.parte .row .btn{min-height:42px;flex:1 1 100px;font-size:14px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio input{text-align:center;font-size:22px;font-weight:800}
+.sub2{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* impostazioni */
+.opt{display:flex;align-items:center;gap:14px;padding:14px;background:var(--panel);border-radius:14px;margin:8px 0}
+.opt .grow{flex:1}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.sw{appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:99px;background:#3a4554;position:relative;flex:none;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--ok)}.sw:checked::after{left:25px}
+.info{color:var(--mute);font-size:14px;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.info b{color:var(--ink)}
+/* modale e avvisi */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px)}
+#modal.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 8px;font-size:20px}
+.sheet p{margin:0 0 12px;color:#cfd7e2}
+.sheet .row{margin-top:16px}
+pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:12px;font-size:14px;max-height:40vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 90px);transform:translateX(-50%);background:#fff;color:#000;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90vw;text-align:center}
+#toast.on{display:block}
+@media (prefers-reduced-motion:reduce){.band{transition:none}#veil .k.hold::after{animation-duration:1.5s}}
+</style>
+</head>
+<body>
+
+<!-- ELENCO -->
+<section class="view" id="v-lista"><div class="page">
+  <div class="head">
+    <div class="grow"><h1>Contapersone Sbarchi</h1><div class="sub" id="lSub"></div></div>
+    <button class="btn ghost" data-go="impostazioni" aria-label="Impostazioni">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+  <div id="lBanner"></div>
+  <button class="btn pri big" data-go="nuovo">+ NUOVO SBARCO</button>
+  <div class="list" id="lList"></div>
+  <div class="row" style="margin-top:22px">
+    <button class="btn" data-go="rapporto">Rapporto sbarchi</button>
+    <button class="btn" id="lUnisci">Unisci rapporto collega</button>
+    <button class="btn" data-go="backup">Backup e ripristino</button>
+  </div>
+</div></section>
+
+<!-- NUOVO -->
+<section class="view" id="v-nuovo"><div class="page">
+  <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Nuovo sbarco</h1></div>
+  <form id="nForm">
+    <label class="f"><span>Luogo / porto</span><input type="text" id="nLuogo" autocomplete="off" placeholder="es. Pantelleria – porto"></label>
+    <label class="f"><span>Data e ora di INIZIO sbarco</span><input type="datetime-local" id="nInizio" required></label>
+    <label class="f"><span>Riferimento (natante, n. evento, assetto…) – facoltativo</span><input type="text" id="nRif" autocomplete="off"></label>
+    <label class="f"><span>Note – facoltativo</span><textarea id="nNote"></textarea></label>
+    <button class="btn ok big" type="submit">INIZIA CONTEGGIO</button>
+  </form>
+</div></section>
+
+<!-- CONTEGGIO -->
+<section class="view" id="v-conta">
+  <div class="bar">
+    <button class="btn ghost" data-go="lista" aria-label="Torna all'elenco">‹</button>
+    <div class="totbox"><div class="lbl" id="cTitle"></div><div class="v">TOT <span id="cTot">0</span></div><div class="sub2" id="cAltri"></div></div>
+    <button class="btn" id="undo">↶ ANNULLA</button>
+  </div>
+  <button class="band U" data-c="U"><span class="lab">UOMO</span><span class="num" id="nU">0</span><span class="plus">TONO GRAVE</span></button>
+  <button class="band D" data-c="D"><span class="lab">DONNA</span><span class="num" id="nD">0</span><span class="plus">TONO MEDIO</span></button>
+  <button class="band M" data-c="M"><span class="lab">MINORE</span><span class="num" id="nM">0</span><span class="plus">TONO ACUTO</span></button>
+  <div class="bar">
+    <button class="btn" id="lock">Blocca</button>
+    <div id="last">Tocca una fascia per contare</div>
+    <button class="btn" id="fine">Fine sbarco</button>
+  </div>
+  <div id="veil"><div><div class="k" id="unlockKey">TIENI<br>PREMUTO</div><div>Schermo bloccato.<br>Tieni premuto il cerchio per sbloccare.</div></div></div>
+</section>
+
+<!-- SCHEDA -->
+<section class="view" id="v-scheda"><div class="page">
+  <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow" id="sTitle"></h1></div>
+  <div class="orari" id="sOrari"></div>
+  <div class="meta" id="sStato"></div>
+  <h2>Conteggio di questo telefono</h2>
+  <div class="meta">Tocca un numero per scriverlo direttamente.</div>
+  <div id="sSteps"></div>
+  <h2>Altri operatori sullo stesso sbarco</h2>
+  <div id="sParti"></div>
+  <div class="row">
+    <button class="btn" id="pCodice">Incolla rapporto collega</button>
+    <button class="btn" id="pMano">Aggiungi a mano</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost wide" id="pInvia">Invia questo sbarco a un collega (per unire)</button></div>
+  <div class="totale"><span>TOTALE SBARCO</span><b id="sTot">0</b></div>
+  <div class="meta" id="sTotDet"></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn pri" id="sConta">Riprendi conteggio</button>
+    <button class="btn ok" id="sChiudi">Concludi sbarco</button>
+  </div>
+  <h2>Dati dello sbarco</h2>
+  <label class="f"><span>Luogo / porto</span><input type="text" id="sLuogo" autocomplete="off"></label>
+  <div class="kv">
+    <label class="f"><span>Inizio sbarco</span><input type="datetime-local" id="sInizio"></label>
+    <label class="f"><span>Fine sbarco</span><input type="datetime-local" id="sFine"></label>
+  </div>
+  <label class="f"><span>Riferimento</span><input type="text" id="sRif" autocomplete="off"></label>
+  <label class="f"><span>Note</span><textarea id="sNote"></textarea></label>
+  <h2>Invia o esporta</h2>
+  <div class="row">
+    <button class="btn" id="sTesto">Rapporto dello sbarco (copia / invia)</button>
+  </div>
+  <div class="row" style="margin-top:22px"><button class="btn bad" id="sDel">Elimina sbarco</button></div>
+</div></section>
+
+<!-- IMPOSTAZIONI -->
+<section class="view" id="v-impostazioni"><div class="page">
+  <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Impostazioni</h1></div>
+  <h2>Segnali a ogni tocco</h2>
+  <label class="opt"><span class="grow">Vibrazione<small id="iVibNote">Una vibrazione breve a ogni tocco · Annulla: una vibrazione lunga</small></span><input type="checkbox" class="sw" id="iVib"></label>
+  <label class="opt"><span class="grow">Suono<small>Un tono diverso per categoria: Uomo grave · Donna medio · Minore acuto · Annulla: due note che scendono</small></span><input type="checkbox" class="sw" id="iSuono"></label>
+  <label class="opt"><span class="grow">Voce<small>Dice categoria e conteggio (es. «donna 12»)</small></span><input type="checkbox" class="sw" id="iVoce"></label>
+  <div class="row"><button class="btn" id="iProva">Prova i segnali</button></div>
+  <h2>Operatore</h2>
+  <label class="f"><span>Nome con cui questo telefono invia i conteggi ai colleghi</span><input type="text" id="iOp" autocomplete="off" placeholder="es. Torresi"></label>
+  <h2>Tocchi</h2>
+  <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
+    <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
+  <div class="info">
+    <b>Contapersone Sbarchi</b> · versione 1.4<br>
+    Autore: ACC Giulio Torresi – Questura di Perugia<br>
+    Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
+    I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
+  </div>
+</div></section>
+
+<!-- BACKUP -->
+<section class="view" id="v-backup"><div class="page">
+  <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Backup e ripristino</h1></div>
+  <p class="meta">Il backup contiene tutti gli sbarchi con il registro dei tocchi. Il ripristino <b>aggiunge</b> gli sbarchi mancanti e non cancella quelli già presenti.</p>
+  <div class="row"><button class="btn pri" id="bJson">Crea backup</button><button class="btn" data-go="rapporto">Rapporto sbarchi</button></div>
+  <h2>Ripristina</h2>
+  <label class="btn wide" for="bFile">Scegli file di backup (.json)</label>
+  <input type="file" id="bFile" accept=".json,application/json,text/plain" hidden>
+  <label class="f"><span>…oppure incolla qui il testo del backup</span><textarea id="bTxt" placeholder='{"app":"contapersone-sbarchi", …}'></textarea></label>
+  <button class="btn wide" id="bImp">Ripristina dal testo incollato</button>
+  <h2>Zona pericolosa</h2>
+  <button class="btn bad wide" id="bWipe">Cancella tutti gli sbarchi</button>
+</div></section>
+
+<!-- RAPPORTO -->
+<section class="view" id="v-rapporto"><div class="page">
+  <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Rapporto sbarchi</h1></div>
+  <div class="seg">
+    <label class="f" style="margin:0"><span>Giorno (data di inizio sbarco)</span><input type="date" id="rGiorno"></label>
+    <div class="row"><button class="btn" id="rSelG">Sbarchi del giorno</button><button class="btn" id="rSelT">Tutti</button></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="rTutto">Copia / invia tutto il rapporto</button></div>
+  <p class="meta">Il tasto <b>Copia</b> di ogni sbarco copia solo quello sbarco, con il codice che permette a un collega di unirlo nella sua app (WhatsApp → Contapersone Sbarchi → «Unisci rapporto collega»).</p>
+  <div id="rBody"></div>
+</div></section>
+
+<div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="mSheet"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={U:'UOMO',D:'DONNA',M:'MINORE'};
+const KEY='contapersone-sbarchi.v1';
+const DEF={sbarchi:[],seq:0,attivo:null,ultimoLuogo:'',set:{vib:true,suono:true,voce:false,anti:80,op:''}};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+let inFrame=false;try{inFrame=window.top!==window.self}catch(e){inFrame=true}
+
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&Array.isArray(r.sbarchi)){r.set={...DEF.set,...(r.set||{})};return r}}catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+let db=load();
+let warned=false;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db))}
+  catch(e){if(!warned){warned=true;dialog('<h3>Salvataggio non riuscito</h3><p>Il telefono non permette di salvare i dati. Annota il conteggio a parte e fai un backup.</p>',[{k:1,t:'Ho capito',c:'pri'}])}}
+}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+const pad=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fData=v=>{if(!v)return '';const[y,m,g]=v.slice(0,10).split('-');return `${g}/${m}/${y}`};
+const fOra=v=>v?v.slice(11,16):'';
+const fDT=v=>v?`${fData(v)} ore ${fOra(v)}`:'—';
+const parti=s=>Array.isArray(s.parti)?s.parti:(s.parti=[]);
+const altri=s=>parti(s).reduce((a,p)=>(a.U+=p.U,a.D+=p.D,a.M+=p.M,a),{U:0,D:0,M:0});
+const T=s=>{const a=altri(s);return{U:s.U+a.U,D:s.D+a.D,M:s.M+a.M}};
+const own=s=>s.U+s.D+s.M;
+const tot=s=>{const t=T(s);return t.U+t.D+t.M};
+const cur=()=>db.sbarchi.find(x=>x.id===db.attivo);
+function durata(s){
+  if(!s.inizio||!s.fine)return '';
+  const m=Math.round((new Date(s.fine)-new Date(s.inizio))/60000);
+  if(!(m>=0))return '';
+  return m<60?`${m} min`:`${Math.floor(m/60)} h ${pad(m%60)} min`;
+}
+const nome=s=>`Sbarco n. ${s.n}`;
+
+/* ---------- navigazione ---------- */
+const VIEWS={lista:rLista,nuovo:rNuovo,conta:rConta,scheda:rScheda,impostazioni:rImp,backup:()=>{},rapporto:rRapporto};
+function go(v,replace){
+  if(location.hash==='#'+v){render();return}
+  if(replace)location.replace('#'+v);else location.hash=v;
+}
+function render(){
+  if(mRes)mRes(0);
+  let v=location.hash.slice(1)||'lista';
+  if(!VIEWS[v])v='lista';
+  if((v==='conta'||v==='scheda')&&!cur())v='lista';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  VIEWS[v]();
+  keepAwake(v==='conta');
+  if(v!=='conta')setLock(false);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
+
+/* ---------- elenco ---------- */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(location.hash.slice(1)==='lista'||!location.hash)rLista()});
+function rLista(){
+  const L=[...db.sbarchi].sort((a,b)=>(a.chiuso-b.chiuso)||(b.creato-a.creato));
+  const totAll=db.sbarchi.reduce((a,s)=>a+tot(s),0);
+  $('#lSub').textContent=db.sbarchi.length?`${db.sbarchi.length} sbarchi salvati · ${totAll} persone`:'Nessuno sbarco salvato';
+  let b='';
+  if(inFrame&&!native)b+=`<div class="banner"><b>Anteprima.</b> Qui i dati possono andare persi: per l'uso in servizio installa l'app sul telefono.</div>`;
+  else if(installEvt)b+=`<div class="banner"><b>Installa l'app</b> per usarla senza rete e a tutto schermo. <button class="btn" id="doInst" style="margin-top:8px;width:100%">Installa</button></div>`;
+  else if(isIOS&&!navigator.standalone&&!native)b+=`<div class="banner"><b>Su iPhone:</b> tocca Condividi ⬆︎ e poi «Aggiungi alla schermata Home» per installare l'app e usarla senza rete.</div>`;
+  $('#lBanner').innerHTML=b;
+  const ib=$('#doInst');if(ib)ib.onclick=async()=>{installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;rLista()};
+  $('#lList').innerHTML=L.length?L.map(s=>`
+    <div class="cw"><button class="card${s.chiuso?'':' live'}" data-id="${esc(s.id)}">
+      <div class="t">${esc(nome(s))}${s.chiuso?'':'<span class="tag">IN CORSO</span>'}</div>
+      <div class="m">${esc(fDT(s.inizio))}${s.fine?' – fine '+esc(fData(s.fine)===fData(s.inizio)?fOra(s.fine):fDT(s.fine)):''}${s.luogo?' · '+esc(s.luogo):''}${s.rif?' · '+esc(s.rif):''}${parti(s).length?' · '+(parti(s).length+1)+' operatori':''}</div>
+      <div class="chips"><span class="chip U">U ${T(s).U}</span><span class="chip D">D ${T(s).D}</span><span class="chip M">M ${T(s).M}</span></div>
+      <div class="tot">${tot(s)}<small>totale</small></div>
+    </button><button class="btn edit" data-ed="${esc(s.id)}">Correggi<br>dati</button></div>`).join(''):`<div class="empty">Premi <b>NUOVO SBARCO</b> per iniziare a contare.</div>`;
+  $('#lList').querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+    db.attivo=c.dataset.id;save();const s=cur();go(s.chiuso?'scheda':'conta');
+  });
+  $('#lList').querySelectorAll('[data-ed]').forEach(c=>c.onclick=()=>{db.attivo=c.dataset.ed;save();go('scheda')});
+}
+$('#lUnisci').onclick=()=>unisciDaTesto(null);
+
+/* ---------- nuovo ---------- */
+function rNuovo(){
+  $('#nLuogo').value=db.ultimoLuogo||'';
+  $('#nInizio').value=nowLocal();
+  $('#nRif').value='';$('#nNote').value='';
+}
+$('#nForm').onsubmit=e=>{
+  e.preventDefault();
+  primeAudio();
+  const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,
+    luogo:$('#nLuogo').value.trim(),inizio:$('#nInizio').value||nowLocal(),fine:'',
+    rif:$('#nRif').value.trim(),note:$('#nNote').value.trim(),U:0,D:0,M:0,log:[],parti:[],chiuso:false,creato:Date.now()};
+  db.sbarchi.push(s);db.attivo=s.id;db.ultimoLuogo=s.luogo;save();
+  go('conta',true);
+};
+
+/* ---------- conteggio ---------- */
+function rConta(){
+  const s=cur();
+  $('#cTitle').textContent=nome(s)+(s.luogo?' · '+s.luogo:'');
+  for(const c of 'UDM')$('#n'+c).textContent=s[c];
+  $('#cTot').textContent=tot(s);
+  const a=altri(s),na=a.U+a.D+a.M;
+  $('#cAltri').textContent=parti(s).length?`di cui ${na} da altri operatori`:'';
+  const l=s.log[s.log.length-1];
+  $('#last').textContent=l?`Ultimo: ${l[2]>0?'+':''}${l[2]} ${CAT[l[1]]}`:'Tocca una fascia per contare';
+}
+const lastHit={U:0,D:0,M:0};
+function conta(c,band){
+  const s=cur();if(!s)return;
+  const t=performance.now();
+  if(t-lastHit[c]<db.set.anti)return;
+  lastHit[c]=t;
+  s[c]++;s.log.push([Date.now(),c,1]);
+  if(s.chiuso){s.chiuso=false;s.fine=''}
+  save();rConta();
+  segnale(c,s[c]);
+  if(band){band.classList.add('hit');setTimeout(()=>band.classList.remove('hit'),110)}
+}
+document.querySelectorAll('.band').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();primeAudio();if(!locked)conta(b.dataset.c,b)});
+  b.addEventListener('click',e=>e.preventDefault());
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+function annulla(){
+  const s=cur();if(!s)return;
+  const l=s.log.pop();
+  if(!l){toast('Niente da annullare');return}
+  s[l[1]]=Math.max(0,s[l[1]]-l[2]);
+  save();rConta();segnale('X');
+  toast(`Annullato: ${l[2]>0?'+':''}${l[2]} ${CAT[l[1]]}`);
+}
+$('#undo').onclick=()=>{if(!locked)annulla()};
+$('#fine').onclick=async()=>{
+  const s=cur();
+  const k=await dialog(`<h3>Concludere ${esc(nome(s))}?</h3><p>Uomo ${T(s).U} · Donna ${T(s).D} · Minore ${T(s).M} — <b>Totale ${tot(s)}</b></p><p>Ora di fine: ${fOra(nowLocal())}</p>`,
+    [{k:0,t:'Continua a contare'},{k:1,t:'Concludi',c:'ok'}]);
+  if(k){s.fine=nowLocal();s.chiuso=true;save();go('scheda',true);setTimeout(()=>consegna(nome(s)+' – rapporto',riepilogo(s),{name:`sbarco-${s.n}-${(s.inizio||oggi()).slice(0,10)}.txt`,type:'text/plain'}),60)}
+};
+addEventListener('keydown',e=>{
+  if(!$('#v-conta').classList.contains('on')||locked||$('#modal').classList.contains('on'))return;
+  const m={'1':'U','u':'U','2':'D','d':'D','3':'M','m':'M'}[e.key.toLowerCase()];
+  if(m){e.preventDefault();conta(m,document.querySelector('.band.'+m))}
+  else if(e.key==='Backspace'||e.key==='z'){e.preventDefault();annulla()}
+});
+
+/* blocco schermo contro tocchi accidentali */
+let locked=false,holdT=null;
+function setLock(on){locked=on;$('#veil').classList.toggle('on',on);$('#lock').textContent=on?'Bloccato':'Blocca'}
+$('#lock').onclick=()=>{setLock(true);vib([40])};
+const key=$('#unlockKey');
+key.addEventListener('pointerdown',e=>{e.preventDefault();key.classList.add('hold');holdT=setTimeout(()=>{key.classList.remove('hold');setLock(false);vib([40,60,40])},1500)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>key.addEventListener(ev,()=>{clearTimeout(holdT);key.classList.remove('hold')}));
+
+/* schermo sempre acceso */
+let wl=null,wantAwake=false;
+async function keepAwake(on){
+  wantAwake=on;
+  try{
+    if(on&&!wl&&'wakeLock' in navigator&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
+    else if(!on&&wl){await wl.release();wl=null}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantAwake)keepAwake(true)});
+
+/* ---------- segnali: vibrazione, suono, voce ---------- */
+const VIB={U:[70],D:[70],M:[70],X:[350]};
+/* toni ben distinti per altezza e timbro; annulla = due note discendenti */
+const TONI={U:[[330,'square',0.16,130]],D:[[660,'triangle',0.42,130]],M:[[1320,'sine',0.38,110]],X:[[620,'sawtooth',0.12,120],[260,'sawtooth',0.14,220]]};
+function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+let ac=null;
+function primeAudio(){
+  if(!db.set.suono)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
+}
+function tono(seq){
+  try{
+    primeAudio();if(!ac)return;
+    let t=ac.currentTime+0.005;
+    for(const[f,tipo,vol,dur]of seq){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type=tipo;o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur/1000+0.02);
+      t+=(dur+20)/1000;
+    }
+  }catch(e){}
+}
+function voce(txt){
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';u.rate=1.35;speechSynthesis.speak(u)}catch(e){}
+}
+function segnale(c,n){
+  if(db.set.vib)vib(VIB[c]);
+  if(db.set.suono)tono(TONI[c]);
+  if(db.set.voce)voce(c==='X'?'annullato':`${CAT[c].toLowerCase()} ${n}`);
+}
+
+/* ---------- scheda ---------- */
+function rScheda(){
+  const s=cur();
+  $('#sTitle').textContent=nome(s);
+  $('#sOrari').innerHTML=`<div><small>Inizio sbarco</small><b>${esc(fOra(s.inizio)||'—')}</b><div class="d">${esc(fData(s.inizio))}</div></div>
+    <div class="fine"><small>Fine sbarco</small><b>${s.fine?esc(fOra(s.fine)):'—'}</b><div class="d">${s.fine?esc(fData(s.fine)):'in corso'}</div></div>
+    <div><small>Durata</small><b>${esc(durata(s)||'—')}</b></div>`;
+  $('#sStato').textContent=(s.chiuso?'Concluso':'In corso')+` · ${s.log.length} tocchi registrati`;
+  $('#sSteps').innerHTML='UDM'.split('').map(c=>`<div class="step ${c}"><b>${CAT[c]}</b>
+    <button class="btn" data-d="-1" data-c="${c}" aria-label="Togli 1 a ${CAT[c]}">−</button>
+    <button class="n" data-e="${c}" aria-label="Scrivi il numero di ${CAT[c]}">${s[c]}</button>
+    <button class="btn" data-d="1" data-c="${c}" aria-label="Aggiungi 1 a ${CAT[c]}">+</button></div>`).join('');
+  $('#sTot').textContent=tot(s);
+  const P=parti(s);
+  $('#sParti').innerHTML=P.length?P.map((p,i)=>`<div class="parte"><div><b>${esc(p.op||'Operatore')}</b>
+    <div class="meta">Uomo ${p.U} · Donna ${p.D} · Minore ${p.M} · ${p.src?'da codice':'inserito a mano'}</div></div>
+    <div class="pt">${p.U+p.D+p.M}</div>
+    <div class="row"><button class="btn" data-pe="${i}">Modifica</button><button class="btn bad" data-pd="${i}">Togli</button></div></div>`).join('')
+    :'<div class="meta">Nessuno. Se un collega ha contato un\'altra passerella o un altro mezzo dello stesso sbarco, aggiungi qui il suo conteggio.</div>';
+  const t=T(s);
+  $('#sTotDet').textContent=`Uomo ${t.U} · Donna ${t.D} · Minore ${t.M}`+(P.length?` · ${P.length+1} operatori`:'');
+  $('#sChiudi').style.display=s.chiuso?'none':'';
+  $('#sConta').textContent=s.chiuso?'Riapri e continua a contare':'Riprendi conteggio';
+  $('#sLuogo').value=s.luogo;$('#sInizio').value=s.inizio;$('#sFine').value=s.fine;$('#sRif').value=s.rif;$('#sNote').value=s.note;
+}
+$('#sSteps').addEventListener('click',async e=>{
+  const n=e.target.closest('[data-e]');
+  if(n){
+    const s=cur(),c=n.dataset.e;
+    const k=await dialog(`<h3>${CAT[c]} – correggi</h3><label class="f"><span>Numero esatto contato da questo telefono</span><input type="number" inputmode="numeric" min="0" id="dNum" value="${s[c]}"></label>`,[{k:0,t:'Annulla'},{k:1,t:'Salva',c:'ok'}]);
+    if(k){const v=Math.max(0,Math.floor(+$('#dNum').value||0)),d=v-s[c];if(d){s[c]=v;s.log.push([Date.now(),c,d]);save();rScheda();toast(`${CAT[c]}: ${v}`)}}
+    return;
+  }
+  const b=e.target.closest('[data-d]');if(!b)return;
+  const s=cur(),c=b.dataset.c,d=+b.dataset.d;
+  if(d<0&&s[c]===0)return;
+  s[c]+=d;s.log.push([Date.now(),c,d]);save();rScheda();
+});
+const bind=(id,f)=>$(id).addEventListener('change',e=>{const s=cur();s[f]=e.target.value.trim();if(f==='luogo')db.ultimoLuogo=s.luogo;save();rScheda()});
+bind('#sLuogo','luogo');bind('#sInizio','inizio');bind('#sFine','fine');bind('#sRif','rif');bind('#sNote','note');
+$('#sConta').onclick=()=>{const s=cur();if(s.chiuso){s.chiuso=false;s.fine='';save()}go('conta')};
+$('#sChiudi').onclick=()=>{const s=cur();if(!s.fine)s.fine=nowLocal();s.chiuso=true;save();rScheda();toast('Sbarco concluso')};
+$('#sTesto').onclick=()=>{const s=cur();consegna(nome(s)+' – rapporto',riepilogo(s),{name:`sbarco-${s.n}-${(s.inizio||oggi()).slice(0,10)}.txt`,type:'text/plain'})};
+$('#sDel').onclick=async()=>{
+  const s=cur();
+  const k=await dialog(`<h3>Eliminare ${esc(nome(s))}?</h3><p>${tot(s)} persone conteggiate. L'eliminazione non si può annullare.</p>`,[{k:0,t:'No'},{k:1,t:'Elimina',c:'bad'}]);
+  if(k){db.sbarchi=db.sbarchi.filter(x=>x.id!==s.id);db.attivo=null;save();go('lista',true);toast('Sbarco eliminato')}
+};
+/* ---------- altri operatori ---------- */
+const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))};
+const num=v=>Math.max(0,Math.floor(+v||0));
+async function formParte(p,titolo){
+  const k=await dialog(`<h3>${esc(titolo)}</h3>
+    <label class="f"><span>Operatore</span><input type="text" id="pOp" value="${esc(p.op||'')}" placeholder="es. Rossi"></label>
+    <div class="trio">${'UDM'.split('').map(c=>`<label class="f"><span>${CAT[c]}</span><input type="number" inputmode="numeric" min="0" id="p${c}" value="${p[c]||0}"></label>`).join('')}</div>`,
+    [{k:0,t:'Annulla'},{k:1,t:'Salva',c:'ok'}]);
+  if(!k)return null;
+  return{op:$('#pOp').value.trim()||'Operatore',U:num($('#pU').value),D:num($('#pD').value),M:num($('#pM').value)};
+}
+$('#pMano').onclick=async()=>{
+  const s=cur(),r=await formParte({},'Conteggio di un altro operatore');
+  if(r){parti(s).push({...r,src:'',agg:Date.now()});save();rScheda();toast('Conteggio aggiunto')}
+};
+$('#sParti').addEventListener('click',async e=>{
+  const s=cur(),P=parti(s);
+  const pe=e.target.closest('[data-pe]'),pd=e.target.closest('[data-pd]');
+  if(pe){const p=P[+pe.dataset.pe],r=await formParte(p,'Modifica conteggio');if(r){Object.assign(p,r);save();rScheda()}}
+  if(pd){const p=P[+pd.dataset.pd];
+    const k=await dialog(`<h3>Togliere il conteggio di ${esc(p.op)}?</h3><p>${p.U+p.D+p.M} persone verranno tolte dal totale dello sbarco.</p>`,[{k:0,t:'No'},{k:1,t:'Togli',c:'bad'}]);
+    if(k){P.splice(+pd.dataset.pd,1);save();rScheda()}}
+});
+/* Un collega copia uno sbarco dal Rapporto sbarchi (testo + codice) e lo manda su WhatsApp;
+   chi lo riceve lo incolla e l'app lo unisce allo sbarco scelto come conteggio di un altro operatore.
+   Funziona anche con un rapporto senza codice: i numeri vengono letti dal testo. */
+function codice(s){
+  const t=T(s);
+  return 'CPS2:'+b64e(JSON.stringify({v:2,src:s.id,op:db.set.op||'Operatore',U:t.U,D:t.D,M:t.M,
+    inc:parti(s).map(p=>p.src).filter(Boolean),n:s.n,luogo:s.luogo,inizio:s.inizio,fine:s.fine}));
+}
+function testoCollega(s){
+  return riepilogo(s)+`\n\nConteggio di: ${db.set.op||'Operatore'}\nCodice per unire (app Contapersone Sbarchi): ${codice(s)}`;
+}
+$('#pInvia').onclick=()=>{
+  const s=cur();
+  if(!db.set.op)toast('Suggerimento: scrivi il tuo nome in Impostazioni');
+  consegna(nome(s)+' – invia a un collega',testoCollega(s),null);
+};
+const dtIt=(g,m,a,h,mi)=>`${a}-${m}-${g}T${h}:${mi}`;
+function leggiBlocchi(txt){
+  const out=[];
+  const parti_=String(txt||'').split(/(?=SBARCO\s+N\.?\s*\d+)/i);
+  const solo=parti_.length===1;
+  for(const bl of parti_){
+    const m=bl.match(/CPS([12]):([A-Za-z0-9_\-]+)/);
+    if(m){try{const d=JSON.parse(b64d(m[2]));if(d&&d.src){out.push({src:String(d.src),op:String(d.op||'Collega'),U:num(d.U),D:num(d.D),M:num(d.M),
+      inc:Array.isArray(d.inc)?d.inc.map(String):[],n:+d.n||0,luogo:String(d.luogo||''),inizio:String(d.inizio||''),fine:String(d.fine||''),codice:true});continue}}catch(e){}}
+    const n=bl.match(/SBARCO\s+N\.?\s*(\d+)/i);
+    const nU=bl.match(/TOTALE\s+UOMINI\s*:\s*(\d+)/i)||bl.match(/\bUOMO\s*:\s*(\d+)/i);
+    const nD=bl.match(/TOTALE\s+DONNE\s*:\s*(\d+)/i)||bl.match(/\bDONNA\s*:\s*(\d+)/i);
+    const nM=bl.match(/TOTALE\s+MINORI\s*:\s*(\d+)/i)||bl.match(/\bMINORE\s*:\s*(\d+)/i);
+    if(!(n||solo)||!(nU||nD||nM))continue;
+    const ini=bl.match(/Inizio sbarco\s*:\s*(\d{2})\/(\d{2})\/(\d{4})\s*ore\s*(\d{2}):(\d{2})/i);
+    const fin=bl.match(/Fine sbarco\s*:\s*(\d{2})\/(\d{2})\/(\d{4})\s*ore\s*(\d{2}):(\d{2})/i);
+    const lu=bl.match(/Luogo di sbarco\s*:\s*(.+)/i);
+    const op=bl.match(/Conteggio di\s*:\s*(.+)/i);
+    const r={op:op?op[1].trim():'Collega',U:num(nU&&nU[1]),D:num(nD&&nD[1]),M:num(nM&&nM[1]),inc:[],n:n?+n[1]:0,
+      luogo:lu&&lu[1].trim()!=='—'?lu[1].trim():'',inizio:ini?dtIt(...ini.slice(1)):'',fine:fin?dtIt(...fin.slice(1)):'',codice:false};
+    r.src='txt:'+[r.op,r.n,r.inizio,r.luogo].join('|');
+    out.push(r);
+  }
+  return out;
+}
+function punteggio(s,d){
+  let p=0;
+  if(d.inizio&&s.inizio){if(s.inizio.slice(0,10)===d.inizio.slice(0,10))p+=1000;p-=Math.min(999,Math.abs(new Date(s.inizio)-new Date(d.inizio))/60000)}
+  const a=(s.luogo||'').toLowerCase(),b=(d.luogo||'').toLowerCase();
+  if(a&&b&&(a.includes(b)||b.includes(a)))p+=500;
+  if(!s.chiuso)p+=50;
+  return p;
+}
+async function unisciUno(d,destId){
+  const L=[...db.sbarchi].filter(s=>s.id!==d.src).sort((a,b)=>punteggio(b,d)-punteggio(a,d));
+  const pre=destId||(L[0]&&L[0].id)||'_new';
+  const opt=L.map(s=>`<label class="dest"><input type="radio" name="dest" value="${esc(s.id)}"${s.id===pre?' checked':''}><span><b>${esc(nome(s))}${s.luogo?' – '+esc(s.luogo):''}</b>
+    <small>inizio ${esc(fDT(s.inizio))}${s.fine?' · fine '+esc(fOra(s.fine)):''} · totale ${tot(s)}${s.chiuso?'':' · in corso'}</small></span></label>`).join('')
+    +`<label class="dest"><input type="radio" name="dest" value="_new"${pre==='_new'?' checked':''}><span><b>Nuovo sbarco</b><small>con data, ore e luogo del collega</small></span></label>`;
+  const k=await dialog(`<h3>Unire il conteggio del collega</h3>
+    <p class="meta">Sul telefono del collega: ${d.n?'Sbarco n. '+d.n:'sbarco'}${d.luogo?' – '+esc(d.luogo):''}${d.inizio?' – inizio '+esc(fDT(d.inizio)):''}${d.fine?' – fine '+esc(fOra(d.fine)):''}</p>
+    <p><b>Uomini ${d.U} · Donne ${d.D} · Minori ${d.M} = ${d.U+d.D+d.M}</b></p>
+    <label class="f"><span>Nome del collega</span><input type="text" id="uOp" value="${esc(d.op)}"></label>
+    <p style="margin-top:14px">Aggiungi allo sbarco:</p>${opt}`,[{k:0,t:'Annulla'},{k:1,t:'Unisci',c:'ok'}]);
+  if(!k)return false;
+  const dest=(document.querySelector('input[name=dest]:checked')||{}).value||'_new';
+  d.op=$('#uOp').value.trim()||d.op;
+  let s;
+  if(dest==='_new'){
+    s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,luogo:d.luogo,inizio:d.inizio||nowLocal(),fine:d.fine,
+      rif:'',note:'',U:0,D:0,M:0,log:[],parti:[],chiuso:!!d.fine,creato:Date.now()};
+    db.sbarchi.push(s);
+  }else s=db.sbarchi.find(x=>x.id===dest);
+  if(d.inc.includes(s.id)){
+    await dialog(`<h3>Non serve unire</h3><p>Il conteggio del collega comprende già quello di ${esc(nome(s))}: il suo totale è già completo. Se va bene, usa direttamente il suo rapporto.</p>`,[{k:0,t:'Ho capito',c:'pri'}]);
+    return false;
+  }
+  const P=parti(s);
+  const tolti=P.filter(p=>p.src&&d.inc.includes(p.src));
+  if(tolti.length)s.parti=P.filter(p=>!tolti.includes(p));
+  const i=parti(s).findIndex(p=>p.src===d.src);
+  const r={op:d.op,U:d.U,D:d.D,M:d.M,src:d.src,agg:Date.now()};
+  if(i>=0)Object.assign(s.parti[i],r);else s.parti.push(r);
+  save();
+  toast((i>=0?'Conteggio aggiornato in ':'Unito a ')+nome(s)+(tolti.length?` (tolto ${tolti.map(p=>p.op).join(', ')}: già compreso)`:''));
+  return s.id;
+}
+async function unisciDaTesto(destId){
+  const pr=dialog(`<h3>Incolla il rapporto del collega</h3><p>Copia il messaggio ricevuto (WhatsApp, SMS, e-mail) e incollalo qui. Può contenere uno o più sbarchi.</p>
+    <textarea id="pTxt" placeholder="SBARCO N. …" style="min-height:160px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="pPaste" type="button">Incolla dagli appunti</button></div>`,[{k:0,t:'Annulla'},{k:1,t:'Avanti',c:'pri'}]);
+  $('#pPaste').onclick=async()=>{try{$('#pTxt').value=await navigator.clipboard.readText()}catch(e){toast('Tieni premuto nel riquadro e scegli «Incolla»')}};
+  if(!await pr)return;
+  const B=leggiBlocchi($('#pTxt').value);
+  if(!B.length){toast('Nel testo non trovo uno sbarco: incolla il rapporto intero');return}
+  let ultimo=null;
+  for(const d of B){
+    if(db.sbarchi.some(x=>x.id===d.src)){toast(`Sbarco n. ${d.n}: è un conteggio di questo stesso telefono`);continue}
+    const r=await unisciUno(d,destId);if(r)ultimo=r;
+  }
+  if(ultimo){db.attivo=ultimo;save();if(location.hash==='#scheda')rScheda();else go('scheda')}
+}
+$('#pCodice').onclick=()=>unisciDaTesto(db.attivo);
+function riepilogo(s){
+  const t=T(s),P=parti(s);
+  const L=[`SBARCO N. ${s.n}`,
+    `Inizio sbarco: ${s.inizio?fDT(s.inizio):'—'}`,
+    `Fine sbarco: ${s.fine?fDT(s.fine):'in corso'}`,
+    `Luogo di sbarco: ${s.luogo||'—'}`];
+  if(s.rif)L.push(`Riferimento: ${s.rif}`);
+  L.push('',`TOTALE UOMINI: ${t.U}`,`TOTALE DONNE: ${t.D}`,`TOTALE MINORI: ${t.M}`,`TOTALE PERSONE: ${tot(s)}`);
+  if(P.length){
+    const ops=[...(own(s)||s.log.length?[`${db.set.op||'questo telefono'} ${own(s)}`]:[]),...P.map(p=>`${p.op} ${p.U+p.D+p.M}`)];
+    L.push(ops.length>1?`(conteggio di ${ops.length} operatori: ${ops.join(', ')})`:`(conteggio di ${P[0].op})`);
+  }
+  if(s.note)L.push('',`Note: ${s.note}`);
+  return L.join('\n');
+}
+
+/* ---------- impostazioni ---------- */
+function rImp(){
+  $('#iVib').checked=db.set.vib;$('#iSuono').checked=db.set.suono;$('#iVoce').checked=db.set.voce;$('#iAnti').value=String(db.set.anti);$('#iOp').value=db.set.op||'';
+  if(!navigator.vibrate)$('#iVibNote').textContent='Non disponibile su questo telefono (iPhone): usa il suono o la voce.';
+}
+$('#iVib').onchange=e=>{db.set.vib=e.target.checked;save()};
+$('#iSuono').onchange=e=>{db.set.suono=e.target.checked;save();primeAudio()};
+$('#iVoce').onchange=e=>{db.set.voce=e.target.checked;save()};
+$('#iAnti').onchange=e=>{db.set.anti=+e.target.value;save()};
+$('#iOp').onchange=e=>{db.set.op=e.target.value.trim();save()};
+$('#iProva').onclick=()=>{primeAudio();const q=['U','D','M','X'];let i=0;const f=()=>{segnale(q[i],1);toast(q[i]==='X'?'ANNULLA':CAT[q[i]]);if(++i<q.length)setTimeout(f,1300)};f()};
+
+/* ---------- esportazione, backup ---------- */
+const oggi=()=>nowLocal().slice(0,10);
+const RIGA='------------------------------';
+function rapporto(list,titolo){
+  const L=[...list].sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||'')||a.n-b.n);
+  const G=L.reduce((a,s)=>{const t=T(s);a.U+=t.U;a.D+=t.D;a.M+=t.M;return a},{U:0,D:0,M:0});
+  const d1=fData(L[0].inizio),d2=fData(L[L.length-1].inizio);
+  const out=[titolo,d1===d2?`Data: ${d1}`:`Periodo: dal ${d1} al ${d2}`,`Numero sbarchi: ${L.length}`,''];
+  L.forEach(s=>out.push(RIGA,riepilogo(s),''));
+  out.push(RIGA,'RIEPILOGO GENERALE',`Sbarchi: ${L.length}`,`TOTALE UOMINI: ${G.U}`,`TOTALE DONNE: ${G.D}`,`TOTALE MINORI: ${G.M}`,`TOTALE PERSONE: ${G.U+G.D+G.M}`,'',`Rapporto generato il ${fDT(nowLocal())}`);
+  return out.join('\n');
+}
+let rapSel={m:'g',g:''};
+function rapLista(){
+  if(rapSel.m==='t')return db.sbarchi;
+  return db.sbarchi.filter(s=>(s.inizio||'').slice(0,10)===rapSel.g);
+}
+function rRapporto(){
+  if(!rapSel.g)rapSel.g=oggi();
+  $('#rGiorno').value=rapSel.g;
+  $('#rSelG').classList.toggle('on',rapSel.m==='g');$('#rSelT').classList.toggle('on',rapSel.m==='t');
+  $('#rSelT').textContent=`Tutti (${db.sbarchi.length})`;
+  const L=[...rapLista()].sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||'')||a.n-b.n);
+  if(!L.length){$('#rBody').innerHTML=`<div class="empty">${rapSel.m==='g'?'Nessuno sbarco iniziato il '+esc(fData(rapSel.g)):'Nessuno sbarco salvato'}.</div>`;$('#rTutto').disabled=true;return}
+  $('#rTutto').disabled=false;
+  const G=L.reduce((a,s)=>{const t=T(s);a.U+=t.U;a.D+=t.D;a.M+=t.M;return a},{U:0,D:0,M:0});
+  $('#rBody').innerHTML=L.map(s=>`<div class="blocco"><pre>${esc(riepilogo(s))}</pre>
+    <div class="row"><button class="btn pri" data-cp="${esc(s.id)}">Copia</button><button class="btn" data-inv="${esc(s.id)}">Invia</button></div></div>`).join('')
+    +`<div class="blocco gen"><pre>${esc(['RIEPILOGO GENERALE',`Sbarchi: ${L.length}`,`TOTALE UOMINI: ${G.U}`,`TOTALE DONNE: ${G.D}`,`TOTALE MINORI: ${G.M}`,`TOTALE PERSONE: ${G.U+G.D+G.M}`].join('\n'))}</pre></div>`;
+}
+$('#rGiorno').onchange=e=>{rapSel={m:'g',g:e.target.value||oggi()};rRapporto()};
+$('#rSelG').onclick=()=>{rapSel.m='g';rapSel.g=$('#rGiorno').value||oggi();rRapporto()};
+$('#rSelT').onclick=()=>{rapSel.m='t';rRapporto()};
+$('#rTutto').onclick=()=>{
+  const L=rapLista();if(!L.length)return;
+  const nomeF=rapSel.m==='g'?`rapporto-sbarchi-${rapSel.g}.txt`:`rapporto-sbarchi-tutti-${oggi()}.txt`;
+  consegna('Rapporto sbarchi',rapporto(L,'RAPPORTO SBARCHI'),{name:nomeF,type:'text/plain'});
+};
+$('#rBody').addEventListener('click',e=>{
+  const c=e.target.closest('[data-cp]'),v=e.target.closest('[data-inv]');
+  const id=(c||v)&&(c||v).dataset[c?'cp':'inv'];const s=id&&db.sbarchi.find(x=>x.id===id);if(!s)return;
+  if(c)copia(testoCollega(s));
+  else consegna(nome(s)+' – invia a un collega',testoCollega(s),null);
+});
+async function consegna(titolo,testo,file){
+  const plugin=native&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+  const canShare=!!(plugin||navigator.share);
+  const btn=[];
+  if(canShare)btn.push({k:'share',t:'Condividi',c:'pri'});
+  if(file&&!native&&!inFrame)btn.push({k:'dl',t:'Scarica file .txt'});
+  btn.push({k:'copy',t:'Copia'},{k:0,t:'Chiudi'});
+  const k=await dialog(`<h3>${esc(titolo)}</h3><pre class="prev">${esc(testo.replace(/^﻿/,'').slice(0,4000))}</pre>`,btn);
+  try{
+    if(k==='share'){
+      if(plugin){await plugin.share({title:titolo,text:testo.replace(/^﻿/,''),dialogTitle:titolo});return}
+      if(file&&file.type==='application/json'){const f=new File([testo],file.name,{type:file.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:file.name});return}}
+      await navigator.share({title:titolo,text:testo.replace(/^﻿/,'')});
+    }else if(k==='dl'){
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:file.type}));a.download=file.name;document.body.append(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('File scaricato: '+file.name);
+    }else if(k==='copy'){await copia(testo.replace(/^﻿/,''))}
+  }catch(e){if(e&&e.name!=='AbortError')toast('Operazione non riuscita: usa «Copia»')}
+}
+async function copia(t){
+  try{await navigator.clipboard.writeText(t);toast('Copiato negli appunti');return}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('Copiato negli appunti')}
+  catch(e){toast('Copia non riuscita')}
+}
+
+$('#bJson').onclick=()=>{
+  if(!db.sbarchi.length){toast('Nessuno sbarco da salvare');return}
+  consegna('Backup',JSON.stringify({app:'contapersone-sbarchi',versione:1,creato:new Date().toISOString(),sbarchi:db.sbarchi}),{name:`backup-contapersone-${oggi()}.json`,type:'application/json'});
+};
+function importa(txt){
+  let d;try{d=JSON.parse(txt)}catch(e){toast('Il testo non è un backup valido');return}
+  const arr=Array.isArray(d)?d:d&&d.sbarchi;
+  if(!Array.isArray(arr)){toast('Backup non riconosciuto');return}
+  const ids=new Set(db.sbarchi.map(s=>s.id));let n=0;
+  for(const s of arr){
+    if(!s||!s.id||ids.has(s.id))continue;
+    const x={id:String(s.id),n:+s.n||++db.seq,luogo:String(s.luogo||''),inizio:String(s.inizio||''),fine:String(s.fine||''),rif:String(s.rif||''),note:String(s.note||''),
+      U:Math.max(0,+s.U||0),D:Math.max(0,+s.D||0),M:Math.max(0,+s.M||0),log:Array.isArray(s.log)?s.log:[],chiuso:!!s.chiuso,creato:+s.creato||Date.now(),
+      parti:Array.isArray(s.parti)?s.parti.filter(p=>p&&typeof p==='object').map(p=>({op:String(p.op||'Operatore'),U:num(p.U),D:num(p.D),M:num(p.M),src:String(p.src||''),agg:+p.agg||0})):[]};
+    db.sbarchi.push(x);ids.add(x.id);n++;
+  }
+  db.seq=Math.max(db.seq,...db.sbarchi.map(s=>s.n));
+  save();toast(n?`Ripristinati ${n} sbarchi`:'Nessuno sbarco nuovo nel backup');
+  if(n)go('lista');
+}
+$('#bFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importa(r.result);r.readAsText(f);e.target.value=''};
+$('#bImp').onclick=()=>importa($('#bTxt').value);
+$('#bWipe').onclick=async()=>{
+  if(!db.sbarchi.length){toast('Non ci sono sbarchi');return}
+  const k=await dialog(`<h3>Cancellare tutti gli sbarchi?</h3><p>Verranno eliminati ${db.sbarchi.length} sbarchi. Fai prima un backup: l'operazione non si può annullare.</p>`,[{k:0,t:'No'},{k:1,t:'Cancella tutto',c:'bad'}]);
+  if(k){db.sbarchi=[];db.attivo=null;db.seq=0;save();toast('Dati cancellati');go('lista')}
+};
+
+/* ---------- finestre e avvisi ---------- */
+let mRes=null;
+function dialog(html,buttons){
+  $('#mSheet').innerHTML=html+`<div class="row">${buttons.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
+  $('#modal').classList.add('on');
+  return new Promise(res=>{mRes=v=>{$('#modal').classList.remove('on');mRes=null;res(v)};
+    $('#mSheet').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>mRes(buttons[+b.dataset.i].k));});
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&mRes)mRes(0)});
+let tT=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- avvio ---------- */
+if('serviceWorker' in navigator&&!native&&!inFrame&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+render();
+}
+</script>
+</body>
+</html>
