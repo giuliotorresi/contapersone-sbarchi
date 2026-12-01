@@ -1,4 +1,4 @@
-# Contapersone Sbarchi – v1.4
+# Contapersone Sbarchi – v1.5
 
 App per contare **UOMO, DONNA e MINORE** (persone apparentemente sotto i 18 anni, senza distinzione di sesso) durante uno sbarco, con tre pulsanti grandi che si usano senza guardare lo schermo. Ogni sbarco viene salvato con i propri conteggi.
 
@@ -14,8 +14,8 @@ Funziona su **Android** e su **iPhone**, anche **senza rete** (molo, nave, zone 
    - al centro **DONNA** (magenta) – tono medio
    - in basso **MINORE** (giallo) – tono acuto
    
-   Ogni tocco dà **una sola vibrazione breve** e il **tono della categoria**: si capisce cosa si è contato senza guardare. In alto resta sempre il **totale**.
-3. **↶ ANNULLA** (in alto a destra, lontano dalle fasce) toglie l'ultimo tocco: una vibrazione lunga e due note che scendono.
+   Ogni tocco dà **una sola vibrazione breve** e il **tono della categoria**: si capisce cosa si è contato senza guardare. In cima allo schermo c'è il **TOTALE**, grande (alto metà di una fascia), con numero e luogo dello sbarco.
+3. **↶ ANNULLA ULTIMO** (sopra le fasce, lontano dai pulsanti) toglie l'ultimo tocco e sulla stessa riga indica cosa toglierà (es. «ANNULLA ULTIMO: DONNA»): una vibrazione lunga e due note che scendono.
 4. **Blocca** evita conteggi involontari (telefono in tasca): per sbloccare si tiene premuto il cerchio per 1,5 secondi.
 5. **Fine sbarco** segna l'**ora di fine sbarco** e mostra subito il **rapporto dello sbarco** pronto da copiare o inviare. Se lo sbarco viene riaperto, alla nuova pressione di Fine sbarco l'ora di fine viene aggiornata. La scheda mostra in evidenza inizio, fine e durata: dati modificabili, rapporto da copiare o inviare (WhatsApp, e-mail…) o da scaricare come file di testo.
 
@@ -95,7 +95,7 @@ Serve un Mac con Xcode e un account Apple Developer: `npm i @capacitor/ios@^8 &&
 ## Note importanti
 
 - **I dati restano solo sul telefono.** Al cambio di team (DP) o di telefono: *Backup e ripristino → Crea backup* sul vecchio, *Ripristina* sul nuovo. Il ripristino aggiunge gli sbarchi mancanti senza cancellare quelli presenti.
-- **iPhone non vibra** dalle app web (limite di Apple): sull'iPhone valgono i **toni** (o la **voce**, in Impostazioni). Con l'interruttore silenzioso attivo l'iPhone può non emettere i toni.
+- **iPhone non vibra** dalle app web (limite di Apple): sull'iPhone valgono i **toni**. Con l'interruttore silenzioso attivo l'iPhone può non emettere i toni.
 - Se si toglie l'app web dalla schermata Home, o si cancellano i dati del browser, i conteggi si perdono: fare un backup a fine turno.
 
 Autore: ACC Giulio Torresi – Questura di Perugia · giulio.torresi@poliziadistato.it
