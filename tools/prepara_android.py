@@ -1,7 +1,8 @@
 """Personalizza il progetto Android creato da `npx cap add android`.
 
 - permesso di vibrazione
-- schermo sempre acceso mentre l'app e' aperta
+- schermo sempre acceso mentre l'app e' aperta, solo in verticale
+- tasti del volume per contare (plugin VolumeTasti)
 - firma con chiave fissa presa dal segreto CHIAVE_FIRMA del repository: ogni nuova
   versione si installa sopra la precedente senza perdere i conteggi salvati
 - numero di versione (da package.json e dal numero di compilazione)
@@ -51,27 +52,100 @@ sostituisci(manifest, '<uses-permission android:name="android.permission.INTERNE
             '<uses-permission android:name="android.permission.INTERNET" />\n'
             '    <uses-permission android:name="android.permission.VIBRATE" />')
 
-# 2. schermo sempre acceso
+# 2. schermo sempre acceso, solo verticale, tasti del volume per contare
 cfg = json.loads(leggi(os.path.join(RADICE, 'capacitor.config.json')))
 pkg = cfg['appId']
 main = glob.glob(os.path.join(APP, 'src', 'main', 'java', '**', 'MainActivity.java'), recursive=True)
 if not main:
     sys.exit('ERRORE: MainActivity.java non trovato')
+cartella_java = os.path.dirname(main[0])
+scrivi(os.path.join(cartella_java, 'VolumeTasti.java'), f'''package {pkg};
+
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/** L'app web dice quando i tasti del volume devono contare (solo nella schermata di conteggio). */
+@CapacitorPlugin(name = "VolumeTasti")
+public class VolumeTasti extends Plugin {{
+    static volatile boolean attivo = false;
+
+    @PluginMethod
+    public void imposta(PluginCall call) {{
+        Boolean v = call.getBoolean("attivo", false);
+        attivo = v != null && v;
+        call.resolve();
+    }}
+}}
+''')
 scrivi(main[0], f'''package {pkg};
 
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.WindowManager;
+import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {{
+    private boolean suLungo = false;
+    private boolean giuLungo = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {{
+        registerPlugin(VolumeTasti.class);
         super.onCreate(savedInstanceState);
         // Schermo sempre acceso mentre l'app e' aperta (conteggio durante lo sbarco).
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }}
+
+    /* Tasti del volume durante il conteggio:
+       giu = UOMO, su = MINORE, su tenuto 1 s = DONNA, giu tenuto 1 s = ANNULLA (decide l'app web). */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {{
+        int k = e.getKeyCode();
+        boolean su = k == KeyEvent.KEYCODE_VOLUME_UP;
+        boolean giu = k == KeyEvent.KEYCODE_VOLUME_DOWN;
+        if ((su || giu) && VolumeTasti.attivo) {{
+            String nome = su ? "su" : "giu";
+            long durata = e.getEventTime() - e.getDownTime();
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {{
+                if (e.getRepeatCount() == 0) {{
+                    if (su) suLungo = false; else giuLungo = false;
+                }} else if (durata >= 1000 && !(su ? suLungo : giuLungo)) {{
+                    if (su) suLungo = true; else giuLungo = true;
+                    invia(nome + "-lungo");
+                }}
+            }} else if (e.getAction() == KeyEvent.ACTION_UP) {{
+                if (!(su ? suLungo : giuLungo)) invia(durata >= 1000 ? nome + "-lungo" : nome);
+                if (su) suLungo = false; else giuLungo = false;
+            }}
+            return true;
+        }}
+        return super.dispatchKeyEvent(e);
+    }}
+
+    private void invia(final String tasto) {{
+        if (bridge == null) return;
+        final WebView w = bridge.getWebView();
+        if (w == null) return;
+        w.post(new Runnable() {{
+            @Override
+            public void run() {{
+                w.evaluateJavascript("window.tastoFisico&&window.tastoFisico('" + tasto + "')", null);
+            }}
+        }});
+    }}
 }}
 ''')
+
+# 2b. solo verticale
+t = leggi(manifest)
+if 'android:screenOrientation' not in t:
+    if '<activity' not in t:
+        sys.exit('ERRORE: <activity> non trovato nel manifest')
+    t = t.replace('<activity', '<activity\n            android:screenOrientation="portrait"', 1)
+    scrivi(manifest, t)
 
 # 3. chiave di firma e versione
 # La chiave NON sta nel repository: arriva dal segreto CHIAVE_FIRMA (Settings -> Secrets and variables -> Actions).
