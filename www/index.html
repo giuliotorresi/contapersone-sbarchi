@@ -72,17 +72,16 @@ label.f span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;min-height:50px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:17px}
 textarea{min-height:90px;resize:vertical}
 /* conteggio */
-#v-conta.on{display:grid;position:fixed;inset:0;grid-template-rows:minmax(0,.5fr) auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;
+#v-conta.on{display:grid;position:fixed;inset:0;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;
 padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) calc(var(--sl) + 8px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .bar .btn{min-height:52px;padding:8px 14px}
-.totc{background:var(--panel2);border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6vw;overflow:hidden;font-weight:850}
+.totc{height:clamp(64px,11vh,104px);background:var(--panel2);border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6vw;overflow:hidden;font-weight:850}
 .totc .lab{display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:clamp(18px,min(7vw,4.6vh),40px);letter-spacing:.03em;line-height:1.05}
 .totc .tinfo{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 .totc .tinfo:empty{display:none}
-.totc .num{font-size:clamp(40px,min(20vw,9vh),130px);font-variant-numeric:tabular-nums;line-height:1}
+.totc .num{font-size:clamp(36px,min(18vw,8vh),96px);font-variant-numeric:tabular-nums;line-height:1}
 .bar.top{grid-template-columns:auto minmax(0,1fr)}
-.bar.bot{grid-template-columns:repeat(2,minmax(0,1fr))}
 #undo{width:100%;justify-content:center;font-size:17px;white-space:nowrap;overflow:hidden}
 #undo .cat{margin-left:6px}
 #undo .cat.U{color:#8fb6ff}#undo .cat.D{color:#ff8fb0}#undo .cat.M{color:var(--M)}
@@ -95,6 +94,33 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 .band.U{background:var(--U)}.band.D{background:var(--D)}.band.M{background:var(--M);color:#1d1500}
 .band.hit{filter:brightness(1.4);transform:scale(.985)}
 .band .plus{position:absolute;left:6vw;bottom:8px;font-size:12px;font-weight:700;opacity:.75;letter-spacing:.04em}
+/* fasce: DONNA in alto, MINORE al centro, UOMO in basso (zona del pollice); zone neutre tra le fasce */
+:root{--zona:18px}
+:root[data-pioggia="1"]{--zona:36px}
+.fasce{display:flex;flex-direction:column;min-height:0}
+.fasce .band{flex:var(--w) 1 0;min-height:0;container-type:size}
+.band.D{--w:15}.band.M{--w:25}.band.U{--w:60}
+#v-conta[data-layout=uniforme] .band{--w:1}
+.fasce .neutra{flex:0 0 var(--zona);margin:0 10px;border-radius:6px;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.07) 7px 14px)}
+@supports (font-size:1cqh){
+ .fasce .band .num{font-size:min(74cqh,30cqw,170px)}
+ .fasce .band .lab{font-size:min(30cqh,9cqw,44px)}
+}
+@container (max-height:120px){.band .plus{display:none}}
+.band.press{filter:brightness(1.18)}
+.bar.bot{grid-template-columns:repeat(3,minmax(0,1fr))}
+#modo svg{width:20px;height:20px;flex:none}
+#soloTasti{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:4;background:rgba(5,8,12,.88);font-size:18px}
+#soloTasti.on{display:grid}
+.seg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.seg2 .btn.on{background:var(--U);border-color:var(--U);color:#fff}
+.seg2 svg,.seg3 svg{width:22px;height:22px;flex:none}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.seg3 .btn{flex-direction:column;gap:4px;padding:8px 4px;font-size:15px}
+.seg3 .btn.on{background:var(--U);border-color:var(--U);color:#fff}
+.tag{white-space:nowrap}
+.nw{white-space:nowrap}
+.mnote{font-size:13px;color:var(--mute);margin:-4px 0 10px}
 #veil{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,12,.78);z-index:5;text-align:center;padding:24px}
 #veil.on{display:grid}
 #veil .k{width:150px;height:150px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;margin:0 auto 16px;font-weight:800;font-size:18px;position:relative;touch-action:none}
@@ -102,8 +128,8 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 #veil .k.hold::after{animation:fill 1.5s linear forwards}
 @keyframes fill{to{clip-path:inset(0 0 0 0)}}
 @media (orientation:landscape) and (max-height:560px){
- #v-conta.on{grid-template-rows:minmax(0,.5fr) auto minmax(0,1fr) auto;grid-template-columns:repeat(3,minmax(0,1fr))}
- #v-conta .bar,#v-conta .totc{grid-column:1/-1}
+ .fasce{flex-direction:row}
+ .fasce .neutra{margin:10px 0}
  .totc .num{font-size:clamp(36px,18vh,110px)}
  .band{flex-direction:column;justify-content:center;gap:4px;padding:0 10px}
  .band .num{font-size:clamp(56px,22vh,140px)}
@@ -128,6 +154,32 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 .dest{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer}
 .dest input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--ok)}
 .dest small{display:block;color:var(--mute)}
+.stato{font-size:12px;font-weight:800;letter-spacing:.05em;padding:5px 9px;border-radius:8px;white-space:nowrap;align-self:flex-start;margin-top:6px}
+.stato.corso{background:var(--ok);color:#04170b}.stato.confermare{background:#ff9f1a;color:#2a1600}.stato.concluso{background:#3a4554;color:#e6ebf2}
+.tag.confermare{background:#ff9f1a;color:#2a1600}
+.card.wait{border-color:#ff9f1a;box-shadow:0 0 0 1px #ff9f1a inset}
+.step b small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.step.ro{grid-template-columns:minmax(0,1fr) 76px}
+.totale small{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}
+.nota{font-size:14px;color:#cfd7e2;background:var(--panel);border-left:4px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 12px}
+.nota.confermare{border-left-color:#ff9f1a}.nota.concluso{border-left-color:#5a6577}.nota:empty{display:none}
+.azioni{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 4px}
+.azioni .btn{min-height:64px;font-size:17px}
+.azioni .btn.solo{grid-column:1/-1}
+.acc details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.acc summary{min-height:58px;display:flex;align-items:center;gap:12px;padding:0 14px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"›";margin-left:auto;font-size:26px;color:var(--mute);transition:transform .15s}
+.acc details[open] summary::after{transform:rotate(90deg)}
+.acc summary svg{width:22px;height:22px;flex:none;color:var(--mute)}
+.acc .cnt{font-size:13px;font-weight:800;background:var(--U);color:#fff;border-radius:99px;padding:1px 8px}
+.acc .cnt:empty{display:none}
+.acc .corpo{padding:0 14px 14px}
+.acc .corpo .row{margin-top:10px}
+.elimina{margin-top:34px;padding-top:18px;border-top:1px dashed var(--line)}
+.indietro{min-width:48px;padding:0 12px;font-size:24px}
+h1.unariga{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orari b{font-size:clamp(15px,4.6vw,22px)!important}
 .orari{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .orari div{background:var(--panel);border-radius:14px;padding:10px 12px}
 .orari small{display:block;color:var(--mute);font-size:13px}
@@ -172,6 +224,29 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:12px;font-size:14px;max-height:40vh;overflow:auto}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 90px);transform:translateX(-50%);background:#fff;color:#000;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90vw;text-align:center}
 #toast.on{display:block}
+/* NOTTE: fondo scuro, colori attenuati per non abbagliare */
+:root[data-modo=notte]{--bg:#030507;--panel:#0d1218;--panel2:#121922;--line:#202a36;--ink:#d3d9e1;--mute:#7d8a9b;--U:#2256b0;--D:#a52a52;--M:#b08712;--ok:#1a9c52}
+:root[data-modo=notte] .band{color:#dfe4ea}:root[data-modo=notte] .band.M{color:#171000}
+:root[data-modo=notte] .totc .num{color:#e6eaf0}
+/* GIORNO: alto contrasto sotto il sole */
+:root[data-modo=giorno]{color-scheme:light;--bg:#ffffff;--panel:#f1f3f6;--panel2:#ffffff;--line:#6b7785;--ink:#000000;--mute:#384252;--U:#0044ff;--D:#d4004f;--M:#ffcc00;--ok:#008a3e;--bad:#c40000}
+:root[data-modo=giorno] .band{border:3px solid #000;font-weight:900}
+:root[data-modo=giorno] .totc{border:3px solid #000}
+:root[data-modo=giorno] .btn{border:2px solid #000}
+:root[data-modo=giorno] .btn.ok,:root[data-modo=giorno] .tag,:root[data-modo=giorno] .stato.corso{color:#fff}
+:root[data-modo=giorno] .btn.bad{border-color:var(--bad)}
+:root[data-modo=giorno] .chip.U,:root[data-modo=giorno] #undo .cat.U{color:#0034c2}
+:root[data-modo=giorno] .chip.D,:root[data-modo=giorno] #undo .cat.D{color:#a3003d}
+:root[data-modo=giorno] .chip.M,:root[data-modo=giorno] #undo .cat.M{color:#7a5d00}
+:root[data-modo=giorno] .nota,:root[data-modo=giorno] .sheet p{color:#111821}
+:root[data-modo=giorno] .banner{background:#fff3cf;border-color:#b98a10;color:#2d2000}:root[data-modo=giorno] .banner b{color:#000}
+:root[data-modo=giorno] #toast{background:#000;color:#fff}
+:root[data-modo=giorno] .sw{background:#8b95a3}
+:root[data-modo=giorno] .stato.concluso{background:#4b5563;color:#fff}
+:root[data-modo=giorno] #veil,:root[data-modo=giorno] #soloTasti{background:rgba(255,255,255,.9);color:#000}
+:root[data-modo=giorno] #veil .k{border-color:#000}
+:root[data-modo=giorno] .fasce .neutra{background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(0,0,0,.16) 7px 14px)}
+:root[data-modo=giorno] .btn:focus-visible,:root[data-modo=giorno] .band:focus-visible{outline-color:#000}
 @media (prefers-reduced-motion:reduce){.band{transition:none}#veil .k.hold::after{animation-duration:1.5s}}
 </style>
 </head>
@@ -214,58 +289,98 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
     <button class="btn ghost" data-go="lista" aria-label="Torna all'elenco">‹</button>
     <button class="btn" id="undo">↶ ANNULLA ULTIMO</button>
   </div>
-  <button class="band U" data-c="U"><span class="lab">UOMO</span><span class="num" id="nU">0</span><span class="plus">TONO GRAVE</span></button>
-  <button class="band D" data-c="D"><span class="lab">DONNA</span><span class="num" id="nD">0</span><span class="plus">TONO MEDIO</span></button>
-  <button class="band M" data-c="M"><span class="lab">MINORE</span><span class="num" id="nM">0</span><span class="plus">TONO ACUTO</span></button>
+  <div class="fasce" id="fasce">
+    <button class="band D" data-c="D"><span class="lab">DONNA</span><span class="num" id="nD">0</span><span class="plus">TONO MEDIO · 2 IMPULSI</span></button>
+    <div class="neutra" aria-hidden="true"></div>
+    <button class="band M" data-c="M"><span class="lab">MINORE</span><span class="num" id="nM">0</span><span class="plus">TONO ACUTO · IMPULSO LUNGO</span></button>
+    <div class="neutra" aria-hidden="true"></div>
+    <button class="band U" data-c="U"><span class="lab">UOMO</span><span class="num" id="nU">0</span><span class="plus">TONO GRAVE · 1 IMPULSO</span></button>
+  </div>
   <div class="bar bot">
     <button class="btn" id="lock">Blocca</button>
+    <button class="btn" id="modo"></button>
     <button class="btn" id="fine">Fine sbarco</button>
   </div>
+  <div id="soloTasti"><div><b>Touch disattivato (pioggia)</b><br><br>Conta con i tasti del volume.<br><br><button class="btn" id="riattivaTouch">Riattiva il touch</button></div></div>
   <div id="veil"><div><div class="k" id="unlockKey">TIENI<br>PREMUTO</div><div>Schermo bloccato.<br>Tieni premuto il cerchio per sbloccare.</div></div></div>
 </section>
 
 <!-- SCHEDA -->
 <section class="view" id="v-scheda"><div class="page">
-  <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow" id="sTitle"></h1></div>
+  <div class="head">
+    <button class="btn ghost indietro" data-go="lista" aria-label="Torna all'elenco">‹</button>
+    <div class="grow"><h1 id="sTitle" class="unariga"></h1><div class="sub" id="sLuogoTxt"></div></div>
+    <span class="stato" id="sStato"></span>
+  </div>
   <div class="orari" id="sOrari"></div>
-  <div class="meta" id="sStato"></div>
-  <h2>Conteggio di questo telefono</h2>
-  <div class="meta">Tocca un numero per scriverlo direttamente.</div>
   <div id="sSteps"></div>
-  <h2>Altri operatori sullo stesso sbarco</h2>
-  <div id="sParti"></div>
-  <div class="row">
-    <button class="btn" id="pCodice">Incolla rapporto collega</button>
-    <button class="btn" id="pMano">Aggiungi a mano</button>
+  <div class="totale"><span>TOTALE<small id="sTotDet"></small></span><b id="sTot">0</b></div>
+  <div class="nota" id="sNota"></div>
+  <div class="azioni">
+    <button class="btn ok" id="sConferma">Conferma fine sbarco</button>
+    <button class="btn pri" id="sConta">Continua a contare</button>
   </div>
-  <div class="row" style="margin-top:10px"><button class="btn ghost wide" id="pInvia">Invia questo sbarco a un collega (per unire)</button></div>
-  <div class="totale"><span>TOTALE SBARCO</span><b id="sTot">0</b></div>
-  <div class="meta" id="sTotDet"></div>
-  <div class="row" style="margin-top:8px">
-    <button class="btn pri" id="sConta">Riprendi conteggio</button>
-    <button class="btn ok" id="sChiudi">Concludi sbarco</button>
+  <div class="acc" id="sAcc">
+    <details id="dDati"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Aggiorna dati sbarco</summary>
+      <div class="corpo">
+        <label class="f"><span>Luogo / porto</span><input type="text" id="sLuogo" autocomplete="off"></label>
+        <div class="kv">
+          <label class="f"><span>Inizio sbarco</span><input type="datetime-local" id="sInizio"></label>
+          <label class="f"><span>Fine sbarco</span><input type="datetime-local" id="sFine"></label>
+        </div>
+        <label class="f"><span>Riferimento</span><input type="text" id="sRif" autocomplete="off"></label>
+        <label class="f"><span>Note</span><textarea id="sNote"></textarea></label>
+      </div>
+    </details>
+    <details id="dUnisci"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Unisci conteggi altri operatori <span class="cnt" id="sNParti"></span></summary>
+      <div class="corpo">
+        <div id="sParti"></div>
+        <div class="row" id="sPartiBtn">
+          <button class="btn pri" id="pCodice">Incolla rapporto collega</button>
+          <button class="btn" id="pMano">Aggiungi a mano</button>
+        </div>
+      </div>
+    </details>
+    <details id="dCondividi"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Condividi dati conteggio</summary>
+      <div class="corpo">
+        <div class="meta">Rapporto riepilogativo dello sbarco (WhatsApp, e-mail, copia):</div>
+        <div class="row"><button class="btn pri" id="sTesto">Condividi rapporto</button><button class="btn" id="sCopia">Copia rapporto</button></div>
+        <div class="meta" style="margin-top:14px">Per un collega che deve unire i tuoi dati al suo conteggio:</div>
+        <div class="row"><button class="btn" id="pInvia">Invia il mio conteggio a un collega</button></div>
+      </div>
+    </details>
   </div>
-  <h2>Dati dello sbarco</h2>
-  <label class="f"><span>Luogo / porto</span><input type="text" id="sLuogo" autocomplete="off"></label>
-  <div class="kv">
-    <label class="f"><span>Inizio sbarco</span><input type="datetime-local" id="sInizio"></label>
-    <label class="f"><span>Fine sbarco</span><input type="datetime-local" id="sFine"></label>
-  </div>
-  <label class="f"><span>Riferimento</span><input type="text" id="sRif" autocomplete="off"></label>
-  <label class="f"><span>Note</span><textarea id="sNote"></textarea></label>
-  <h2>Invia o esporta</h2>
-  <div class="row">
-    <button class="btn" id="sTesto">Rapporto dello sbarco (copia / invia)</button>
-  </div>
-  <div class="row" style="margin-top:22px"><button class="btn bad" id="sDel">Elimina sbarco</button></div>
+  <div class="elimina"><button class="btn bad wide" id="sDel">Elimina sbarco</button></div>
 </div></section>
 
 <!-- IMPOSTAZIONI -->
 <section class="view" id="v-impostazioni"><div class="page">
   <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Impostazioni</h1></div>
   <button class="btn pri wide" data-go="guida">Guida: come funziona e come unire due conteggi</button>
+  <h2>Schermata di conteggio</h2>
+  <label class="f"><span>Modalità</span>
+    <select id="iModo"><option value="auto">Automatica – giorno o notte in base all'ora</option><option value="giorno">Giorno – alto contrasto, sotto il sole</option><option value="notte">Notte – fondo scuro, colori attenuati</option></select></label>
+  <div class="mnote" id="iModoNote"></div>
+  <label class="f"><span>Disposizione dei pulsanti</span>
+    <select id="iLayout"><option value="asimmetrico">Asimmetrica – UOMO 60%, MINORE 25%, DONNA 15%</option><option value="uniforme">Uniforme – tre pulsanti uguali</option></select></label>
+  <label class="f"><span>Ordine dei pulsanti, dall'alto in basso</span>
+    <select id="iOrdine">
+      <option value="DMU">DONNA · MINORE · UOMO (consigliato: UOMO in basso)</option>
+      <option value="MDU">MINORE · DONNA · UOMO</option>
+      <option value="DUM">DONNA · UOMO · MINORE</option>
+      <option value="MUD">MINORE · UOMO · DONNA</option>
+      <option value="UDM">UOMO · DONNA · MINORE</option>
+      <option value="UMD">UOMO · MINORE · DONNA</option>
+    </select></label>
+  <div class="mnote">Ogni pulsante mantiene la sua dimensione dove lo sposti.</div>
+  <label class="opt"><span class="grow">Protezione pioggia<small>Zone neutre più larghe; conta solo un tocco deciso (dito appoggiato almeno 0,12 s e poi sollevato); ignora i tocchi multipli delle gocce.</small></span><input type="checkbox" class="sw" id="iPioggia"></label>
+  <div id="boxTasti">
+  <label class="opt"><span class="grow">Conta anche con i tasti del volume<small>Volume giù = UOMO · volume su = MINORE · volume su tenuto 1 secondo = DONNA · volume giù tenuto 1 secondo = ANNULLA. Durante il conteggio i tasti non regolano più il volume.</small></span><input type="checkbox" class="sw" id="iTastiVol"></label>
+  <label class="opt"><span class="grow">Touch disattivato (solo tasti)<small>Per la pioggia forte: le fasce non rispondono al tocco, si conta solo con i tasti del volume.</small></span><input type="checkbox" class="sw" id="iTasti"></label>
+  </div>
+  <div class="mnote" id="iTastiNote"></div>
   <h2>Segnali a ogni tocco</h2>
-  <label class="opt"><span class="grow">Vibrazione<small id="iVibNote">Una vibrazione breve a ogni tocco · Annulla: una vibrazione lunga</small></span><input type="checkbox" class="sw" id="iVib"></label>
+  <label class="opt"><span class="grow">Vibrazione<small id="iVibNote">UOMO 1 impulso breve · DONNA 2 impulsi brevi · MINORE 1 impulso lungo · ANNULLA 3 impulsi rapidi</small></span><input type="checkbox" class="sw" id="iVib"></label>
   <label class="opt"><span class="grow">Suono<small>Un tono diverso per categoria: Uomo grave · Donna medio · Minore acuto · Annulla: due note che scendono</small></span><input type="checkbox" class="sw" id="iSuono"></label>
   <div class="row"><button class="btn" id="iProva">Prova i segnali</button></div>
   <h2>Operatore</h2>
@@ -274,7 +389,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
     <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
   <div class="info">
-    <b>Contapersone Sbarchi</b> · versione 1.6<br>
+    <b>Contapersone Sbarchi</b> · versione 1.8<br>
     Autore: ACC Giulio Torresi – Questura di Perugia<br>
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
@@ -288,8 +403,8 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <details open><summary>1. Contare uno sbarco</summary>
     <ol>
       <li>Nell'elenco premi <span class="k">+ NUOVO SBARCO</span>. Controlla luogo e ora di <b>inizio</b> sbarco (già compilata con l'ora attuale), poi <span class="k">INIZIA CONTEGGIO</span>.</li>
-      <li>Lo schermo si divide in tre fasce: in alto <b>UOMO</b> (blu), al centro <b>DONNA</b> (rosa), in basso <b>MINORE</b> (giallo), cioè le persone che sembrano avere meno di 18 anni, maschi o femmine.</li>
-      <li>Tocca la fascia giusta per ogni persona che scende. Ogni tocco dà <b>una vibrazione</b> e un <b>tono</b> diverso: grave per uomo, medio per donna, acuto per minore. Così capisci cosa hai contato senza guardare.</li>
+      <li>Lo schermo si divide in tre fasce: in alto <b>DONNA</b> (rosa, la più piccola), al centro <b>MINORE</b> (giallo: persone che sembrano avere meno di 18 anni, maschi o femmine), in basso <b>UOMO</b> (blu, la più grande, sotto il pollice). Tra le fasce ci sono <b>zone neutre a righe</b> dove il tocco non conta. Ordine e dimensioni si cambiano in Impostazioni.</li>
+      <li>Tocca la fascia giusta per ogni persona che scende. Ogni categoria ha il suo <b>tono</b> (grave uomo, medio donna, acuto minore) e la sua <b>vibrazione</b> (uomo 1 impulso breve, donna 2 impulsi brevi, minore 1 impulso lungo; annulla 3 impulsi rapidi). Così capisci cosa hai contato senza guardare.</li>
       <li>In cima c'è sempre il <b>TOTALE</b> dello sbarco.</li>
     </ol>
     <p>Lo schermo resta acceso durante il conteggio. Ogni tocco è salvato subito: se l'app si chiude, il conteggio riparte da dov'era.</p>
@@ -303,11 +418,22 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
     </ul>
   </details>
 
-  <details><summary>3. Fine sbarco e rapporto</summary>
+  <details><summary>3. Modalità giorno, notte, pioggia e tasti del volume</summary>
+    <ul>
+      <li>Il tasto <span class="k">Modalità</span> in basso nella schermata di conteggio sceglie <b>Automatica</b> (predefinita: giorno dall'alba al tramonto, poi notte), <b>Giorno</b> (alto contrasto sotto il sole) o <b>Notte</b> (fondo scuro, colori attenuati).</li>
+      <li><b>Protezione pioggia</b>: conta solo un tocco deciso (dito appoggiato almeno un decimo di secondo e poi sollevato), ignora i tocchi multipli delle gocce e allarga le zone neutre.</li>
+      <li><b>Tasti del volume</b> (solo app Android, da attivare in Impostazioni): volume giù = UOMO, volume su = MINORE, volume su tenuto 1 secondo = DONNA, volume giù tenuto 1 secondo = ANNULLA. Con <b>Touch disattivato</b> si conta solo con i tasti.</li>
+    </ul>
+  </details>
+
+  <details><summary>4. Fine sbarco e rapporto</summary>
     <ol>
-      <li>Premi <span class="k">Fine sbarco</span> e conferma: viene segnata l'<b>ora di fine</b>.</li>
-      <li>Si apre il <b>rapporto dello sbarco</b>: puoi <span class="k">Condividi</span> (WhatsApp, e-mail), <span class="k">Copia</span> o scaricarlo come file di testo.</li>
+      <li>Nella schermata di conteggio premi <span class="k">Fine sbarco</span> e poi <span class="k">Termina conteggio</span>: viene segnata l'<b>ora di fine</b> e si apre il <b>riepilogo</b>. Lo sbarco è <b>DA CONFERMARE</b>.</li>
+      <li>Nel riepilogo verifichi i numeri, correggi se serve e unisci i conteggi dei colleghi. Se ti eri fermato per sbaglio, <span class="k">Continua a contare</span> ti riporta al conteggio senza perdere nulla.</li>
+      <li>Quando è tutto giusto premi <span class="k">Conferma fine sbarco</span>: lo sbarco è <b>CONCLUSO</b> e i dati diventano definitivi.</li>
+      <li>Con <span class="k">Condividi dati conteggio</span> invii o copi il rapporto (WhatsApp, e-mail) o lo scarichi come file di testo.</li>
     </ol>
+    <p><b>Stati:</b> <span class="k">IN CORSO</span> durante il conteggio · <span class="k">DA CONFERMARE</span> dopo «Fine sbarco» · <span class="k">CONCLUSO</span> dopo «Conferma fine sbarco». Nell'elenco ogni sbarco mostra il suo stato. Il rapporto di uno sbarco non confermato porta la riga «Stato: da confermare».</p>
     <div class="es">SBARCO N. 2
 Inizio sbarco: 30/11/2026 ore 21:40
 Fine sbarco: 30/11/2026 ore 22:17
@@ -320,16 +446,18 @@ TOTALE PERSONE: 35</div>
     <p>Dall'elenco, <span class="k">Rapporto sbarchi</span> mostra gli sbarchi di un giorno (o tutti), ognuno con i tasti <span class="k">Copia</span> e <span class="k">Invia</span>, e in fondo il riepilogo generale.</p>
   </details>
 
-  <details><summary>4. Correggere uno sbarco, anche precedente</summary>
+  <details><summary>5. Correggere uno sbarco, anche precedente</summary>
     <ol>
-      <li>Nell'elenco premi <span class="k">Correggi dati</span> accanto allo sbarco.</li>
+      <li>Nell'elenco premi <span class="k">Riepilogo</span> accanto allo sbarco.</li>
+      <li>Se lo sbarco è CONCLUSO premi prima <span class="k">Riapri sbarco</span> e conferma: torna DA CONFERMARE.</li>
       <li>Correggi con <span class="k">+</span> e <span class="k">−</span>, oppure <b>tocca il numero</b> e scrivi quello esatto.</li>
-      <li>Puoi cambiare anche luogo, ora di inizio e di fine, riferimento e note.</li>
-      <li>Per riprendere a contare premi <span class="k">Riapri e continua a contare</span>: l'ora di fine si cancella e verrà segnata di nuovo al prossimo «Fine sbarco».</li>
+      <li>Luogo, data e orari, riferimento e note sono in <span class="k">Aggiorna dati sbarco</span>.</li>
+      <li>Per riprendere a contare premi <span class="k">Continua a contare</span>: l'ora di fine si cancella e verrà segnata di nuovo al prossimo «Fine sbarco».</li>
+      <li>Alla fine premi di nuovo <span class="k">Conferma fine sbarco</span>.</li>
     </ol>
   </details>
 
-  <details><summary>5. Unire i conteggi di due operatori</summary>
+  <details><summary>6. Unire i conteggi di due operatori</summary>
     <p>Serve quando lo stesso sbarco è contato da due colleghi, ad esempio su due passerelle o due mezzi diversi. Entrambi devono avere questa app.</p>
     <p><b>Il collega che invia:</b></p>
     <ol>
@@ -345,18 +473,18 @@ TOTALE PERSONE: 35</div>
       <li>L'app propone lo sbarco più simile (stesso giorno, ora più vicina, stesso luogo). Se è un altro lo scegli dall'elenco, oppure scegli <b>Nuovo sbarco</b>.</li>
       <li>Controlla il nome del collega e premi <span class="k">Unisci</span>. Il totale dello sbarco ora comprende anche il suo conteggio.</li>
     </ol>
-    <p>Dalla scheda di uno sbarco puoi anche usare <span class="k">Incolla rapporto collega</span>, che unisce direttamente a quello sbarco.</p>
+    <p>Dal riepilogo di uno sbarco puoi anche aprire <span class="k">Unisci conteggi altri operatori</span> e premere <span class="k">Incolla rapporto collega</span>: unisce direttamente a quello sbarco. Lì vedi anche i conteggi già acquisiti e puoi modificarli o toglierli. Se lo sbarco era CONCLUSO, l'unione lo riporta DA CONFERMARE.</p>
     <p><b>Controlli automatici:</b></p>
     <ul>
       <li>se il collega manda di nuovo lo stesso sbarco aggiornato, il suo conteggio viene <b>sostituito</b>, non sommato due volte;</li>
       <li>se il conteggio del collega comprende già il tuo, l'app avvisa che <b>non serve unire</b>;</li>
       <li>va bene anche un rapporto senza codice: l'app legge i numeri dal testo;</li>
-      <li>senza telefono o senza rete usa <span class="k">Aggiungi a mano</span> nella scheda dello sbarco (nome e tre numeri).</li>
+      <li>senza telefono o senza rete usa <span class="k">Aggiungi a mano</span> in «Unisci conteggi altri operatori» (nome e tre numeri).</li>
     </ul>
     <p>Nel rapporto finale compare una riga con quanti ne ha contati ciascuno, es. «(conteggio di 2 operatori: Torresi 24, Rossi 11)».</p>
   </details>
 
-  <details><summary>6. Cambio di team o di telefono</summary>
+  <details><summary>7. Cambio di team o di telefono</summary>
     <ol>
       <li>Sul vecchio telefono: <span class="k">Backup e ripristino → Crea backup</span> e invia il file o il testo.</li>
       <li>Sul nuovo telefono: <span class="k">Backup e ripristino → Ripristina</span>. Gli sbarchi mancanti vengono aggiunti, quelli già presenti restano.</li>
@@ -364,7 +492,7 @@ TOTALE PERSONE: 35</div>
     <p>I dati restano <b>solo sul telefono</b>: conviene fare un backup a fine turno.</p>
   </details>
 
-  <details><summary>7. iPhone e aggiornamenti</summary>
+  <details><summary>8. iPhone e aggiornamenti</summary>
     <ul>
       <li>Sull'iPhone il segnale principale sono i <b>toni</b>; da iOS 18 si sente anche un leggero tocco al posto della vibrazione. Da iOS 17 i toni si sentono anche con l'interruttore silenzioso attivo: alza il volume con i tasti laterali.</li>
       <li>Se dopo aver riaperto l'app il primo tocco non suona, è normale: l'iPhone attiva l'audio al primo tocco e da lì in poi i toni funzionano.</li>
@@ -408,22 +536,55 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={U:'UOMO',D:'DONNA',M:'MINORE'};
 const KEY='contapersone-sbarchi.v1';
-const DEF={sbarchi:[],seq:0,attivo:null,ultimoLuogo:'',set:{vib:true,suono:true,anti:80,op:''}};
+const DEF={sbarchi:[],seq:0,attivo:null,ultimoLuogo:'',set:{vib:true,suono:true,anti:80,op:'',modo:'auto',layout:'asimmetrico',ordine:'DMU',pioggia:false,tastiVol:false,soloTasti:false}};
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 let inFrame=false;try{inFrame=window.top!==window.self}catch(e){inFrame=true}
 
+/* stati: corso = IN CORSO, confermare = DA CONFERMARE, concluso = CONCLUSO */
+const STATI={corso:'IN CORSO',confermare:'DA CONFERMARE',concluso:'CONCLUSO'};
+function normalizza(r){
+  if(!r||!Array.isArray(r.sbarchi))return null;
+  r.set={...DEF.set,...(r.set||{})};r.rev=+r.rev||0;
+  r.sbarchi.forEach(s=>{if(!STATI[s.stato])s.stato=s.chiuso?'concluso':'corso';delete s.chiuso});
+  return r;
+}
 function load(){
-  try{const r=JSON.parse(localStorage.getItem(KEY));
-    if(r&&Array.isArray(r.sbarchi)){r.set={...DEF.set,...(r.set||{})};return r}}catch(e){}
-  return JSON.parse(JSON.stringify(DEF));
+  try{const r=normalizza(JSON.parse(localStorage.getItem(KEY)));if(r)return r}catch(e){}
+  return normalizza(JSON.parse(JSON.stringify(DEF)));
 }
 let db=load();
 let warned=false;
+/* Doppio salvataggio a ogni tocco:
+   1) localStorage: immediato, ma il telefono lo scrive su disco solo dopo alcuni secondi;
+   2) IndexedDB con scrittura "garantita" (durability strict): resta anche se l'app viene chiusa
+      di colpo o il telefono si spegne subito dopo il tocco. Alla riapertura si usa la copia piu' recente. */
+let idb=null,idbCoda=null,idbOcc=false;
+const idbPronto=new Promise(res=>{try{const r=indexedDB.open('contapersone-sbarchi',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('dati');r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>res(null)}catch(e){res(null)}});
+async function scriviIDB(){
+  if(idbOcc)return;idbOcc=true;
+  try{
+    if(!idb)await idbPronto;
+    while(idb&&idbCoda){
+      const j=idbCoda;idbCoda=null;
+      await new Promise(res=>{try{const t=idb.transaction('dati','readwrite',{durability:'strict'});t.objectStore('dati').put(j,'db');t.oncomplete=t.onerror=t.onabort=()=>res()}catch(e){res()}});
+    }
+  }finally{idbOcc=false}
+}
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(db))}
+  db.rev=(db.rev||0)+1;
+  const j=JSON.stringify(db);
+  idbCoda=j;scriviIDB();
+  try{localStorage.setItem(KEY,j)}
   catch(e){if(!warned){warned=true;dialog('<h3>Salvataggio non riuscito</h3><p>Il telefono non permette di salvare i dati. Annota il conteggio a parte e fai un backup.</p>',[{k:1,t:'Ho capito',c:'pri'}])}}
 }
+/* all'avvio: se la copia in IndexedDB e' piu' recente (chiusura improvvisa), la recupera */
+idbPronto.then(d=>{if(!d)return;try{const q=d.transaction('dati').objectStore('dati').get('db');q.onsuccess=()=>{
+  let r=null;try{r=normalizza(JSON.parse(q.result||'null'))}catch(e){}
+  if(r&&r.rev>(db.rev||0)){db=r;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}applicaModo();render();toast('Conteggi recuperati dopo la chiusura improvvisa')}
+  else if(!q.result&&db.sbarchi.length){idbCoda=JSON.stringify(db);scriviIDB()}
+}}catch(e){}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 const pad=n=>String(n).padStart(2,'0');
@@ -458,7 +619,7 @@ function render(){
   if((v==='conta'||v==='scheda')&&!cur())v='lista';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   VIEWS[v]();
-  keepAwake(v==='conta');
+  keepAwake(v==='conta');aggiornaTasti();
   if(v!=='conta')setLock(false);
   window.scrollTo(0,0);
 }
@@ -469,7 +630,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 let installEvt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(location.hash.slice(1)==='lista'||!location.hash)rLista()});
 function rLista(){
-  const L=[...db.sbarchi].sort((a,b)=>(a.chiuso-b.chiuso)||(b.creato-a.creato));
+  const ord={corso:0,confermare:1,concluso:2};
+  const L=[...db.sbarchi].sort((a,b)=>(ord[a.stato]-ord[b.stato])||(b.creato-a.creato));
   const totAll=db.sbarchi.reduce((a,s)=>a+tot(s),0);
   $('#lSub').textContent=db.sbarchi.length?`${db.sbarchi.length} sbarchi salvati · ${totAll} persone`:'Nessuno sbarco salvato';
   let b='';
@@ -479,14 +641,14 @@ function rLista(){
   $('#lBanner').innerHTML=b;
   const ib=$('#doInst');if(ib)ib.onclick=async()=>{installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;rLista()};
   $('#lList').innerHTML=L.length?L.map(s=>`
-    <div class="cw"><button class="card${s.chiuso?'':' live'}" data-id="${esc(s.id)}">
-      <div class="t">${esc(nome(s))}${s.chiuso?'':'<span class="tag">IN CORSO</span>'}</div>
+    <div class="cw"><button class="card${s.stato==='corso'?' live':s.stato==='confermare'?' wait':''}" data-id="${esc(s.id)}">
+      <div class="t"><span class="nw">${esc(nome(s))}</span>${s.stato==='corso'?'<span class="tag">IN CORSO</span>':s.stato==='confermare'?'<span class="tag confermare">DA CONFERMARE</span>':''}</div>
       <div class="m">${esc(fDT(s.inizio))}${s.fine?' – fine '+esc(fData(s.fine)===fData(s.inizio)?fOra(s.fine):fDT(s.fine)):''}${s.luogo?' · '+esc(s.luogo):''}${s.rif?' · '+esc(s.rif):''}${parti(s).length?' · '+(parti(s).length+1)+' operatori':''}</div>
       <div class="chips"><span class="chip U">U ${T(s).U}</span><span class="chip D">D ${T(s).D}</span><span class="chip M">M ${T(s).M}</span></div>
       <div class="tot">${tot(s)}<small>totale</small></div>
-    </button><button class="btn edit" data-ed="${esc(s.id)}">Correggi<br>dati</button></div>`).join(''):`<div class="empty">Premi <b>NUOVO SBARCO</b> per iniziare a contare.</div>`;
+    </button><button class="btn edit" data-ed="${esc(s.id)}">Riepilogo</button></div>`).join(''):`<div class="empty">Premi <b>NUOVO SBARCO</b> per iniziare a contare.</div>`;
   $('#lList').querySelectorAll('.card').forEach(c=>c.onclick=()=>{
-    db.attivo=c.dataset.id;save();const s=cur();go(s.chiuso?'scheda':'conta');
+    db.attivo=c.dataset.id;save();const s=cur();go(s.stato==='corso'?'conta':'scheda');
   });
   $('#lList').querySelectorAll('[data-ed]').forEach(c=>c.onclick=()=>{db.attivo=c.dataset.ed;save();go('scheda')});
 }
@@ -503,7 +665,7 @@ $('#nForm').onsubmit=e=>{
   sblocca();
   const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,
     luogo:$('#nLuogo').value.trim(),inizio:$('#nInizio').value||nowLocal(),fine:'',
-    rif:$('#nRif').value.trim(),note:$('#nNote').value.trim(),U:0,D:0,M:0,log:[],parti:[],chiuso:false,creato:Date.now()};
+    rif:$('#nRif').value.trim(),note:$('#nNote').value.trim(),U:0,D:0,M:0,log:[],parti:[],stato:'corso',creato:Date.now()};
   db.sbarchi.push(s);db.attivo=s.id;db.ultimoLuogo=s.luogo;save();
   go('conta',true);
 };
@@ -524,19 +686,34 @@ const lastHit={U:0,D:0,M:0};
 function conta(c,band){
   const s=cur();if(!s)return;
   const t=performance.now();
-  if(t-lastHit[c]<db.set.anti)return;
+  if(t-lastHit[c]<(db.set.pioggia?Math.max(250,db.set.anti):db.set.anti))return;
   lastHit[c]=t;
   s[c]++;s.log.push([Date.now(),c,1]);
-  if(s.chiuso){s.chiuso=false;s.fine=''}
+  if(s.stato!=='corso'){s.stato='corso';s.fine=''}
   save();rConta();
   segnale(c,s[c]);
   if(band){band.classList.add('hit');setTimeout(()=>band.classList.remove('hit'),110)}
 }
+/* Tocchi. Normale: conta appena il dito tocca la fascia.
+   Pioggia: conta al sollevamento, solo se il dito e' rimasto 0,12-1,5 s quasi fermo
+   e nessun altro punto toccava lo schermo (le gocce fanno tocchi brevi o multipli). */
+const premuti=new Map();
 document.querySelectorAll('.band').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!locked)conta(b.dataset.c,b)});
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(locked||db.set.soloTasti&&native)return;
+    if(!db.set.pioggia){conta(b.dataset.c,b);return}
+    const multi=premuti.size>0;premuti.forEach(p=>p.multi=true);
+    premuti.set(e.pointerId,{c:b.dataset.c,b,t:performance.now(),x:e.clientX,y:e.clientY,multi});b.classList.add('press');
+  });
   b.addEventListener('click',e=>e.preventDefault());
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
+document.addEventListener('pointerup',e=>{
+  const p=premuti.get(e.pointerId);if(!p)return;premuti.delete(e.pointerId);p.b.classList.remove('press');
+  const dt=performance.now()-p.t,mv=Math.hypot(e.clientX-p.x,e.clientY-p.y);
+  if(!locked&&!p.multi&&dt>=120&&dt<=1500&&mv<30)conta(p.c,p.b);
+});
+document.addEventListener('pointercancel',e=>{const p=premuti.get(e.pointerId);if(p){p.b.classList.remove('press');premuti.delete(e.pointerId)}});
 function annulla(){
   const s=cur();if(!s)return;
   const l=s.log.pop();
@@ -548,9 +725,9 @@ function annulla(){
 $('#undo').onclick=()=>{if(!locked)annulla()};
 $('#fine').onclick=async()=>{
   const s=cur();
-  const k=await dialog(`<h3>Concludere ${esc(nome(s))}?</h3><p>Uomo ${T(s).U} · Donna ${T(s).D} · Minore ${T(s).M} — <b>Totale ${tot(s)}</b></p><p>Ora di fine: ${fOra(nowLocal())}</p>`,
-    [{k:0,t:'Continua a contare'},{k:1,t:'Concludi',c:'ok'}]);
-  if(k){s.fine=nowLocal();s.chiuso=true;save();go('scheda',true);setTimeout(()=>consegna(nome(s)+' – rapporto',riepilogo(s),{name:`sbarco-${s.n}-${(s.inizio||oggi()).slice(0,10)}.txt`,type:'text/plain'}),60)}
+  const k=await dialog(`<h3>Terminare il conteggio?</h3><p>Uomo ${T(s).U} · Donna ${T(s).D} · Minore ${T(s).M} — <b>Totale ${tot(s)}</b></p><p>Ora di fine sbarco: <b>${fOra(nowLocal())}</b>. Nel riepilogo potrai verificare i numeri, correggerli e unire i conteggi dei colleghi prima della conferma.</p>`,
+    [{k:0,t:'Continua a contare'},{k:1,t:'Termina conteggio',c:'ok'}]);
+  if(k){s.fine=nowLocal();s.stato='confermare';save();go('scheda',true)}
 };
 addEventListener('keydown',e=>{
   if(!$('#v-conta').classList.contains('on')||locked||$('#modal').classList.contains('on'))return;
@@ -579,7 +756,8 @@ async function keepAwake(on){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantAwake)keepAwake(true)});
 
 /* ---------- segnali: vibrazione e suono ---------- */
-const VIB={U:[70],D:[70],M:[70],X:[350]};
+const VIB={U:[60],D:[60,110,60],M:[420],X:[40,60,40,60,40]};
+const TIC={U:1,D:2,M:3,X:2};  /* iPhone: numero di "tic" (non puo' fare impulsi lunghi) */
 /* toni ben distinti per altezza e timbro; annulla = due note discendenti */
 const TONI={U:[[330,'square',0.22,130]],D:[[660,'triangle',0.6,130]],M:[[1320,'sine',0.5,110]],X:[[620,'sawtooth',0.16,120],[260,'sawtooth',0.18,220]]};
 
@@ -591,10 +769,10 @@ if(!navigator.vibrate&&isIOS){
   tic.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;overflow:hidden';
   tic.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(tic);
 }
-function vib(p){
+function vib(p,n){
   try{
     if(navigator.vibrate)navigator.vibrate(p);
-    else if(tic){tic.click();if(p[0]>200)setTimeout(()=>tic.click(),140)}
+    else if(tic){for(let i=0;i<(n||1);i++)setTimeout(()=>tic.click(),i*130)}
   }catch(e){}
 }
 
@@ -637,53 +815,92 @@ function tono(seq){
   }catch(e){}
 }
 function segnale(c,n){
-  if(db.set.vib)vib(VIB[c]);
+  if(db.set.vib)vib(VIB[c],TIC[c]);
   if(db.set.suono)tono(TONI[c]);
 }
 
-/* ---------- scheda ---------- */
+/* ---------- scheda (riepilogo dello sbarco) ---------- */
+let schedaId=null;
 function rScheda(){
-  const s=cur();
+  const s=cur(),chiuso=s.stato==='concluso';
+  if(schedaId!==s.id){schedaId=s.id;document.querySelectorAll('#sAcc details').forEach(d=>d.open=false)}
+  $('#v-scheda').classList.toggle('bloccata',chiuso);
   $('#sTitle').textContent=nome(s);
+  $('#sLuogoTxt').textContent=s.luogo||'';
+  $('#sStato').textContent=STATI[s.stato];$('#sStato').className='stato '+s.stato;
   $('#sOrari').innerHTML=`<div><small>Inizio sbarco</small><b>${esc(fOra(s.inizio)||'—')}</b><div class="d">${esc(fData(s.inizio))}</div></div>
     <div class="fine"><small>Fine sbarco</small><b>${s.fine?esc(fOra(s.fine)):'—'}</b><div class="d">${s.fine?esc(fData(s.fine)):'in corso'}</div></div>
     <div><small>Durata</small><b>${esc(durata(s)||'—')}</b></div>`;
-  $('#sStato').textContent=(s.chiuso?'Concluso':'In corso')+` · ${s.log.length} tocchi registrati`;
-  $('#sSteps').innerHTML='UDM'.split('').map(c=>`<div class="step ${c}"><b>${CAT[c]}</b>
-    <button class="btn" data-d="-1" data-c="${c}" aria-label="Togli 1 a ${CAT[c]}">−</button>
-    <button class="n" data-e="${c}" aria-label="Scrivi il numero di ${CAT[c]}">${s[c]}</button>
-    <button class="btn" data-d="1" data-c="${c}" aria-label="Aggiungi 1 a ${CAT[c]}">+</button></div>`).join('');
+  const a=altri(s),P=parti(s);
+  $('#sSteps').innerHTML='UDM'.split('').map(c=>{
+    const lab=`<b>${CAT[c]}${a[c]?`<small>+${a[c]} da altri operatori</small>`:''}</b>`;
+    return chiuso?`<div class="step ro ${c}">${lab}<div class="n">${s[c]}</div></div>`
+      :`<div class="step ${c}">${lab}
+      <button class="btn" data-d="-1" data-c="${c}" aria-label="Togli 1 a ${CAT[c]}">−</button>
+      <button class="n" data-e="${c}" aria-label="Scrivi il numero di ${CAT[c]}">${s[c]}</button>
+      <button class="btn" data-d="1" data-c="${c}" aria-label="Aggiungi 1 a ${CAT[c]}">+</button></div>`}).join('');
   $('#sTot').textContent=tot(s);
-  const P=parti(s);
-  $('#sParti').innerHTML=P.length?P.map((p,i)=>`<div class="parte"><div><b>${esc(p.op||'Operatore')}</b>
-    <div class="meta">Uomo ${p.U} · Donna ${p.D} · Minore ${p.M} · ${p.src?'da codice':'inserito a mano'}</div></div>
-    <div class="pt">${p.U+p.D+p.M}</div>
-    <div class="row"><button class="btn" data-pe="${i}">Modifica</button><button class="btn bad" data-pd="${i}">Togli</button></div></div>`).join('')
-    :'<div class="meta">Nessuno. Se un collega ha contato un\'altra passerella o un altro mezzo dello stesso sbarco, aggiungi qui il suo conteggio.</div>';
-  const t=T(s);
-  $('#sTotDet').textContent=`Uomo ${t.U} · Donna ${t.D} · Minore ${t.M}`+(P.length?` · ${P.length+1} operatori`:'');
-  $('#sChiudi').style.display=s.chiuso?'none':'';
-  $('#sConta').textContent=s.chiuso?'Riapri e continua a contare':'Riprendi conteggio';
+  const na=a.U+a.D+a.M;
+  $('#sTotDet').textContent=P.length?`di cui ${na} da altri operatori (${P.map(p=>`${p.op} ${p.U+p.D+p.M}`).join(', ')})`:'';
+  $('#sNota').className='nota '+s.stato;
+  $('#sNota').textContent=s.stato==='confermare'?'Verifica i numeri, correggi se serve (− / + o tocca il numero) e unisci i conteggi dei colleghi; poi premi «Conferma fine sbarco».'
+    :chiuso?'Sbarco concluso: i dati sono definitivi. Per modificarli premi «Riapri sbarco».':'';
+  $('#sConferma').style.display=chiuso?'none':'';
+  $('#sConta').textContent=chiuso?'Riapri sbarco':'Continua a contare';
+  $('#sConta').className='btn pri'+(chiuso?' solo':'');
+  // dati
   $('#sLuogo').value=s.luogo;$('#sInizio').value=s.inizio;$('#sFine').value=s.fine;$('#sRif').value=s.rif;$('#sNote').value=s.note;
+  ['#sLuogo','#sInizio','#sFine','#sRif','#sNote'].forEach(id=>$(id).disabled=chiuso);
+  // altri operatori
+  $('#sNParti').textContent=P.length?String(P.length):'';
+  $('#sParti').innerHTML=P.length?P.map((p,i)=>`<div class="parte"><div><b>${esc(p.op||'Operatore')}</b>
+    <div class="meta">Uomo ${p.U} · Donna ${p.D} · Minore ${p.M} · ${p.src?'da rapporto':'inserito a mano'}</div></div>
+    <div class="pt">${p.U+p.D+p.M}</div>
+    ${chiuso?'':`<div class="row"><button class="btn" data-pe="${i}">Modifica</button><button class="btn bad" data-pd="${i}">Togli</button></div>`}</div>`).join('')
+    :'<div class="meta">Nessun conteggio di colleghi. Se un collega ha contato un\'altra passerella o un altro mezzo dello stesso sbarco, incolla qui il rapporto che ti ha mandato.</div>';
+  $('#sPartiBtn').style.display=chiuso?'none':'';
 }
+$('#sAcc').addEventListener('toggle',e=>{if(e.target.open)document.querySelectorAll('#sAcc details').forEach(d=>{if(d!==e.target)d.open=false})},true);
 $('#sSteps').addEventListener('click',async e=>{
+  const s=cur();if(s.stato==='concluso')return;
   const n=e.target.closest('[data-e]');
   if(n){
-    const s=cur(),c=n.dataset.e;
+    const c=n.dataset.e;
     const k=await dialog(`<h3>${CAT[c]} – correggi</h3><label class="f"><span>Numero esatto contato da questo telefono</span><input type="number" inputmode="numeric" min="0" id="dNum" value="${s[c]}"></label>`,[{k:0,t:'Annulla'},{k:1,t:'Salva',c:'ok'}]);
     if(k){const v=Math.max(0,Math.floor(+$('#dNum').value||0)),d=v-s[c];if(d){s[c]=v;s.log.push([Date.now(),c,d]);save();rScheda();toast(`${CAT[c]}: ${v}`)}}
     return;
   }
   const b=e.target.closest('[data-d]');if(!b)return;
-  const s=cur(),c=b.dataset.c,d=+b.dataset.d;
+  const c=b.dataset.c,d=+b.dataset.d;
   if(d<0&&s[c]===0)return;
   s[c]+=d;s.log.push([Date.now(),c,d]);save();rScheda();
 });
-const bind=(id,f)=>$(id).addEventListener('change',e=>{const s=cur();s[f]=e.target.value.trim();if(f==='luogo')db.ultimoLuogo=s.luogo;save();rScheda()});
+const bind=(id,f)=>$(id).addEventListener('change',e=>{const s=cur();if(s.stato==='concluso')return;s[f]=e.target.value.trim();if(f==='luogo')db.ultimoLuogo=s.luogo;save();rScheda()});
 bind('#sLuogo','luogo');bind('#sInizio','inizio');bind('#sFine','fine');bind('#sRif','rif');bind('#sNote','note');
-$('#sConta').onclick=()=>{const s=cur();if(s.chiuso){s.chiuso=false;s.fine='';save()}go('conta')};
-$('#sChiudi').onclick=()=>{const s=cur();if(!s.fine)s.fine=nowLocal();s.chiuso=true;save();rScheda();toast('Sbarco concluso')};
-$('#sTesto').onclick=()=>{const s=cur();consegna(nome(s)+' – rapporto',riepilogo(s),{name:`sbarco-${s.n}-${(s.inizio||oggi()).slice(0,10)}.txt`,type:'text/plain'})};
+$('#sConferma').onclick=async()=>{
+  const s=cur(),t=T(s),fine=s.fine||nowLocal();
+  const k=await dialog(`<h3>Confermare la fine di ${esc(nome(s))}?</h3>
+    <p>Uomo ${t.U} · Donna ${t.D} · Minore ${t.M} — <b>Totale ${tot(s)}</b>${parti(s).length?` (${parti(s).length+1} operatori)`:''}</p>
+    <p>Fine sbarco: <b>${esc(fDT(fine))}</b></p>
+    <p class="meta">Dopo la conferma i dati diventano definitivi; per modificarli servirà «Riapri sbarco».</p>`,
+    [{k:0,t:'Annulla'},{k:1,t:'Conferma',c:'ok'}]);
+  if(!k)return;
+  s.fine=fine;s.stato='concluso';save();rScheda();
+  $('#dCondividi').open=true;toast('Sbarco concluso');
+};
+$('#sConta').onclick=async()=>{
+  const s=cur();
+  if(s.stato==='concluso'){
+    const k=await dialog(`<h3>Riaprire ${esc(nome(s))}?</h3><p>Lo sbarco torna <b>DA CONFERMARE</b>: potrai correggere i numeri, aggiornare i dati, unire altri conteggi o continuare a contare. Poi andrà confermato di nuovo.</p>`,[{k:0,t:'Annulla'},{k:1,t:'Riapri sbarco',c:'pri'}]);
+    if(k){s.stato='confermare';save();rScheda();toast('Sbarco riaperto')}
+    return;
+  }
+  if(s.stato!=='corso'){s.stato='corso';s.fine='';save()}
+  go('conta');
+};
+const nomeFile=s=>`sbarco-${s.n}-${(s.inizio||oggi()).slice(0,10)}.txt`;
+$('#sTesto').onclick=()=>{const s=cur();consegna(nome(s)+' – rapporto',riepilogo(s),{name:nomeFile(s),type:'text/plain'})};
+$('#sCopia').onclick=()=>copia(riepilogo(cur()));
 $('#sDel').onclick=async()=>{
   const s=cur();
   const k=await dialog(`<h3>Eliminare ${esc(nome(s))}?</h3><p>${tot(s)} persone conteggiate. L'eliminazione non si può annullare.</p>`,[{k:0,t:'No'},{k:1,t:'Elimina',c:'bad'}]);
@@ -759,14 +976,14 @@ function punteggio(s,d){
   if(d.inizio&&s.inizio){if(s.inizio.slice(0,10)===d.inizio.slice(0,10))p+=1000;p-=Math.min(999,Math.abs(new Date(s.inizio)-new Date(d.inizio))/60000)}
   const a=(s.luogo||'').toLowerCase(),b=(d.luogo||'').toLowerCase();
   if(a&&b&&(a.includes(b)||b.includes(a)))p+=500;
-  if(!s.chiuso)p+=50;
+  if(s.stato!=='concluso')p+=50;
   return p;
 }
 async function unisciUno(d,destId){
   const L=[...db.sbarchi].filter(s=>s.id!==d.src).sort((a,b)=>punteggio(b,d)-punteggio(a,d));
   const pre=destId||(L[0]&&L[0].id)||'_new';
   const opt=L.map(s=>`<label class="dest"><input type="radio" name="dest" value="${esc(s.id)}"${s.id===pre?' checked':''}><span><b>${esc(nome(s))}${s.luogo?' – '+esc(s.luogo):''}</b>
-    <small>inizio ${esc(fDT(s.inizio))}${s.fine?' · fine '+esc(fOra(s.fine)):''} · totale ${tot(s)}${s.chiuso?'':' · in corso'}</small></span></label>`).join('')
+    <small>inizio ${esc(fDT(s.inizio))}${s.fine?' · fine '+esc(fOra(s.fine)):''} · totale ${tot(s)} · ${STATI[s.stato].toLowerCase()}${s.stato==='concluso'?' (verrà riaperto)':''}</small></span></label>`).join('')
     +`<label class="dest"><input type="radio" name="dest" value="_new"${pre==='_new'?' checked':''}><span><b>Nuovo sbarco</b><small>con data, ore e luogo del collega</small></span></label>`;
   const k=await dialog(`<h3>Unire il conteggio del collega</h3>
     <p class="meta">Sul telefono del collega: ${d.n?'Sbarco n. '+d.n:'sbarco'}${d.luogo?' – '+esc(d.luogo):''}${d.inizio?' – inizio '+esc(fDT(d.inizio)):''}${d.fine?' – fine '+esc(fOra(d.fine)):''}</p>
@@ -779,7 +996,7 @@ async function unisciUno(d,destId){
   let s;
   if(dest==='_new'){
     s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,luogo:d.luogo,inizio:d.inizio||nowLocal(),fine:d.fine,
-      rif:'',note:'',U:0,D:0,M:0,log:[],parti:[],chiuso:!!d.fine,creato:Date.now()};
+      rif:'',note:'',U:0,D:0,M:0,log:[],parti:[],stato:'confermare',creato:Date.now()};
     db.sbarchi.push(s);
   }else s=db.sbarchi.find(x=>x.id===dest);
   if(d.inc.includes(s.id)){
@@ -792,8 +1009,9 @@ async function unisciUno(d,destId){
   const i=parti(s).findIndex(p=>p.src===d.src);
   const r={op:d.op,U:d.U,D:d.D,M:d.M,src:d.src,agg:Date.now()};
   if(i>=0)Object.assign(s.parti[i],r);else s.parti.push(r);
+  const riaperto=s.stato==='concluso';if(riaperto)s.stato='confermare';
   save();
-  toast((i>=0?'Conteggio aggiornato in ':'Unito a ')+nome(s)+(tolti.length?` (tolto ${tolti.map(p=>p.op).join(', ')}: già compreso)`:''));
+  toast((i>=0?'Conteggio aggiornato in ':'Unito a ')+nome(s)+(tolti.length?` (tolto ${tolti.map(p=>p.op).join(', ')}: già compreso)`:'')+(riaperto?' – riaperto: da confermare':''));
   return s.id;
 }
 async function unisciDaTesto(destId){
@@ -814,10 +1032,11 @@ async function unisciDaTesto(destId){
 $('#pCodice').onclick=()=>unisciDaTesto(db.attivo);
 function riepilogo(s){
   const t=T(s),P=parti(s);
-  const L=[`SBARCO N. ${s.n}`,
-    `Inizio sbarco: ${s.inizio?fDT(s.inizio):'—'}`,
+  const L=[`SBARCO N. ${s.n}`];
+  if(s.stato!=='concluso')L.push(`Stato: ${s.stato==='corso'?'conteggio in corso':'da confermare'}`);
+  L.push(`Inizio sbarco: ${s.inizio?fDT(s.inizio):'—'}`,
     `Fine sbarco: ${s.fine?fDT(s.fine):'in corso'}`,
-    `Luogo di sbarco: ${s.luogo||'—'}`];
+    `Luogo di sbarco: ${s.luogo||'—'}`);
   if(s.rif)L.push(`Riferimento: ${s.rif}`);
   L.push('',`TOTALE UOMINI: ${t.U}`,`TOTALE DONNE: ${t.D}`,`TOTALE MINORI: ${t.M}`,`TOTALE PERSONE: ${tot(s)}`);
   if(P.length){
@@ -831,11 +1050,21 @@ function riepilogo(s){
 /* ---------- impostazioni ---------- */
 function rImp(){
   $('#iVib').checked=db.set.vib;$('#iSuono').checked=db.set.suono;$('#iAnti').value=String(db.set.anti);$('#iOp').value=db.set.op||'';
+  $('#iModo').value=db.set.modo;$('#iLayout').value=db.set.layout;$('#iOrdine').value=db.set.ordine;$('#iPioggia').checked=!!db.set.pioggia;
+  $('#iTastiVol').checked=!!db.set.tastiVol;$('#iTasti').checked=!!db.set.soloTasti;$('#iModoNote').textContent=testoAuto();
+  $('#boxTasti').style.display=native?'':'none';
+  $('#iTastiNote').textContent=native?'':'Tasti del volume: disponibili solo nell\'app Android (APK). Il browser e l\'iPhone non permettono di leggere i tasti fisici.';
   if(!navigator.vibrate)$('#iVibNote').textContent=tic?'Su iPhone: un leggero tocco a ogni conteggio (da iOS 18 in poi). Il suono resta il segnale principale.':'Non disponibile su questo telefono: usa il suono.';
 }
 $('#iVib').onchange=e=>{db.set.vib=e.target.checked;save()};
 $('#iSuono').onchange=e=>{db.set.suono=e.target.checked;save();sblocca()};
 $('#iAnti').onchange=e=>{db.set.anti=+e.target.value;save()};
+$('#iModo').onchange=e=>{db.set.modo=e.target.value;save();applicaModo()};
+$('#iLayout').onchange=e=>{db.set.layout=e.target.value;save();applicaModo()};
+$('#iPioggia').onchange=e=>{db.set.pioggia=e.target.checked;save();applicaModo()};
+$('#iTasti').onchange=e=>{db.set.soloTasti=e.target.checked;if(db.set.soloTasti){db.set.tastiVol=true;$('#iTastiVol').checked=true}save();applicaModo()};
+$('#iTastiVol').onchange=e=>{db.set.tastiVol=e.target.checked;if(!db.set.tastiVol){db.set.soloTasti=false;$('#iTasti').checked=false}save();applicaModo()};
+$('#iOrdine').onchange=e=>{db.set.ordine=e.target.value;save();applicaModo()};
 $('#iOp').onchange=e=>{db.set.op=e.target.value.trim();save()};
 $('#iProva').onclick=()=>{sblocca();const q=['U','D','M','X'];let i=0;const f=()=>{segnale(q[i],1);toast(q[i]==='X'?'ANNULLA':CAT[q[i]]);if(++i<q.length)setTimeout(f,1300)};f()};
 
@@ -920,7 +1149,7 @@ function importa(txt){
   for(const s of arr){
     if(!s||!s.id||ids.has(s.id))continue;
     const x={id:String(s.id),n:+s.n||++db.seq,luogo:String(s.luogo||''),inizio:String(s.inizio||''),fine:String(s.fine||''),rif:String(s.rif||''),note:String(s.note||''),
-      U:Math.max(0,+s.U||0),D:Math.max(0,+s.D||0),M:Math.max(0,+s.M||0),log:Array.isArray(s.log)?s.log:[],chiuso:!!s.chiuso,creato:+s.creato||Date.now(),
+      U:Math.max(0,+s.U||0),D:Math.max(0,+s.D||0),M:Math.max(0,+s.M||0),log:Array.isArray(s.log)?s.log:[],stato:STATI[s.stato]?s.stato:(s.chiuso?'concluso':'corso'),creato:+s.creato||Date.now(),
       parti:Array.isArray(s.parti)?s.parti.filter(p=>p&&typeof p==='object').map(p=>({op:String(p.op||'Operatore'),U:num(p.U),D:num(p.D),M:num(p.M),src:String(p.src||''),agg:+p.agg||0})):[]};
     db.sbarchi.push(x);ids.add(x.id);n++;
   }
@@ -948,6 +1177,75 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&mRes)mRes(0)}
 let tT=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
 
+/* ---------- modalità, disposizione, pioggia ---------- */
+const ICO={giorno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+  notte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+  pioggia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg>'};
+/* Alba e tramonto (formula NOAA) per il sud Italia / Canale di Sicilia: bastano per scegliere giorno o notte */
+function sole(d){
+  const rad=Math.PI/180,lat=39*rad,lon=14;
+  const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(N-1);
+  const eqt=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat)*Math.cos(dec))-Math.tan(lat)*Math.tan(dec))/rad;
+  const tz=-d.getTimezoneOffset();
+  return{alba:720-4*(lon+ha)-eqt+tz,tramonto:720-4*(lon-ha)-eqt+tz};
+}
+const hhmm=m=>`${pad(Math.floor(m/60))}:${pad(Math.round(m%60)%60)}`;
+function modoEffettivo(){
+  if(db.set.modo!=='auto')return db.set.modo;
+  const d=new Date(),m=d.getHours()*60+d.getMinutes(),o=sole(d);
+  return m>=o.alba&&m<o.tramonto?'giorno':'notte';
+}
+function applicaModo(){
+  const d=document.documentElement,mo=modoEffettivo();
+  d.dataset.modo=mo;d.dataset.pioggia=db.set.pioggia?'1':'0';
+  $('#v-conta').dataset.layout=db.set.layout;
+  const ord=/^[UDM]{3}$/.test(db.set.ordine)&&new Set(db.set.ordine).size===3?db.set.ordine:'DMU';
+  [...ord].forEach((c,i)=>{const b=document.querySelector('.fasce .band.'+c);if(b)b.style.order=String(i*2)});
+  document.querySelectorAll('.fasce .neutra').forEach((n,i)=>n.style.order=String(i*2+1));
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=mo==='giorno'?'#ffffff':'#030507';
+  $('#modo').innerHTML=(db.set.pioggia?ICO.pioggia:ICO[mo])+(db.set.pioggia?'Pioggia':(mo==='giorno'?'Giorno':'Notte')+(db.set.modo==='auto'?' (auto)':''));
+  $('#soloTasti').classList.toggle('on',!!(native&&db.set.soloTasti));
+  aggiornaTasti();
+}
+setInterval(()=>{if(db.set.modo==='auto'&&document.documentElement.dataset.modo!==modoEffettivo())applicaModo()},60000);
+/* tasti del volume (solo app Android): attivi solo nella schermata di conteggio */
+function aggiornaTasti(){
+  try{
+    const P=native&&window.Capacitor.Plugins&&window.Capacitor.Plugins.VolumeTasti;if(!P)return;
+    const on=$('#v-conta').classList.contains('on')&&!!(db.set.tastiVol||db.set.soloTasti);
+    P.imposta({attivo:on});
+  }catch(e){}
+}
+$('#modo').onclick=async()=>{
+  const sel=(v,k)=>db.set[k]===v?' on':'';
+  const html=()=>`<h3>Modalità di utilizzo</h3>
+    <div class="seg3"><button class="btn${sel('auto','modo')}" data-m="auto">${ICO.auto}Automatica</button><button class="btn${sel('giorno','modo')}" data-m="giorno">${ICO.giorno} Giorno</button><button class="btn${sel('notte','modo')}" data-m="notte">${ICO.notte} Notte</button></div>
+    <div class="mnote">${testoAuto()}</div>
+    <label class="opt"><span class="grow">Protezione pioggia<small>Conta solo i tocchi decisi, zone neutre più larghe.</small></span><input type="checkbox" class="sw" id="dPioggia"${db.set.pioggia?' checked':''}></label>
+    <div class="mnote" style="margin-top:12px">Disposizione dei pulsanti</div>
+    <div class="seg2"><button class="btn${sel('asimmetrico','layout')}" data-l="asimmetrico">Asimmetrica</button><button class="btn${sel('uniforme','layout')}" data-l="uniforme">Uniforme</button></div>`;
+  const pr=dialog(html(),[{k:0,t:'Chiudi',c:'pri'}]);
+  const lega=()=>{
+    $('#mSheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{db.set.modo=b.dataset.m;save();applicaModo();ridisegna()});
+    $('#mSheet').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{db.set.layout=b.dataset.l;save();applicaModo();ridisegna()});
+    $('#dPioggia').onchange=e=>{db.set.pioggia=e.target.checked;save();applicaModo()};
+  };
+  const ridisegna=()=>{$('#mSheet').querySelectorAll('.seg2 .btn,.seg3 .btn').forEach(b=>b.classList.toggle('on',(b.dataset.m&&b.dataset.m===db.set.modo)||(b.dataset.l&&b.dataset.l===db.set.layout)))};
+  lega();await pr;
+};
+function testoAuto(){const o=sole(new Date());return `Automatica: GIORNO dall'alba al tramonto (oggi ${hhmm(o.alba)}–${hhmm(o.tramonto)}), NOTTE il resto del tempo. Giorno: alto contrasto sotto il sole; notte: fondo scuro e colori attenuati.`}
+$('#riattivaTouch').onclick=()=>{db.set.soloTasti=false;save();applicaModo();toast('Touch riattivato')};
+/* tasti fisici (solo app Android): il codice Android chiama window.tastoFisico('su'|'giu'|'su-lungo'|'giu-lungo') */
+window.tastoFisico=k=>{
+  if(!$('#v-conta').classList.contains('on')||locked)return false;
+  const m=(db.set.tasti||{su:'M',giu:'U','su-lungo':'D','giu-lungo':'X'})[k];
+  if(m==='X')annulla();else if(m)conta(m,document.querySelector('.band.'+m));
+  return true;
+};
+
 /* ---------- avvio ---------- */
 if('serviceWorker' in navigator&&!native&&!inFrame&&(location.protocol==='https:'||location.hostname==='localhost')){
   const giaControllata=!!navigator.serviceWorker.controller;let ricaricata=false;
@@ -957,6 +1255,7 @@ if('serviceWorker' in navigator&&!native&&!inFrame&&(location.protocol==='https:
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
+applicaModo();
 render();
 }
 </script>
