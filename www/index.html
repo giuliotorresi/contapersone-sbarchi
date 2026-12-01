@@ -152,6 +152,16 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 .sw:checked{background:var(--ok)}.sw:checked::after{left:25px}
 .info{color:var(--mute);font-size:14px;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
 .info b{color:var(--ink)}
+.guida details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
+.guida summary{min-height:52px;display:flex;align-items:center;font-weight:750;font-size:17px;cursor:pointer;list-style:none}
+.guida summary::-webkit-details-marker{display:none}
+.guida summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--mute)}
+.guida details[open] summary::after{content:"−"}
+.guida ol,.guida ul{margin:0 0 14px;padding-left:22px}
+.guida li{margin:6px 0}
+.guida p{margin:0 0 12px}
+.guida .k{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.guida .es{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0 0 12px}
 /* modale e avvisi */
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px)}
 #modal.on{display:flex}
@@ -253,6 +263,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 <!-- IMPOSTAZIONI -->
 <section class="view" id="v-impostazioni"><div class="page">
   <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Impostazioni</h1></div>
+  <button class="btn pri wide" data-go="guida">Guida: come funziona e come unire due conteggi</button>
   <h2>Segnali a ogni tocco</h2>
   <label class="opt"><span class="grow">Vibrazione<small id="iVibNote">Una vibrazione breve a ogni tocco · Annulla: una vibrazione lunga</small></span><input type="checkbox" class="sw" id="iVib"></label>
   <label class="opt"><span class="grow">Suono<small>Un tono diverso per categoria: Uomo grave · Donna medio · Minore acuto · Annulla: due note che scendono</small></span><input type="checkbox" class="sw" id="iSuono"></label>
@@ -268,6 +279,97 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
   </div>
+</div></section>
+
+<!-- GUIDA -->
+<section class="view" id="v-guida"><div class="page guida">
+  <div class="head"><button class="btn ghost" data-go="impostazioni">‹ Impostazioni</button><h1 class="grow">Guida</h1></div>
+
+  <details open><summary>1. Contare uno sbarco</summary>
+    <ol>
+      <li>Nell'elenco premi <span class="k">+ NUOVO SBARCO</span>. Controlla luogo e ora di <b>inizio</b> sbarco (già compilata con l'ora attuale), poi <span class="k">INIZIA CONTEGGIO</span>.</li>
+      <li>Lo schermo si divide in tre fasce: in alto <b>UOMO</b> (blu), al centro <b>DONNA</b> (rosa), in basso <b>MINORE</b> (giallo), cioè le persone che sembrano avere meno di 18 anni, maschi o femmine.</li>
+      <li>Tocca la fascia giusta per ogni persona che scende. Ogni tocco dà <b>una vibrazione</b> e un <b>tono</b> diverso: grave per uomo, medio per donna, acuto per minore. Così capisci cosa hai contato senza guardare.</li>
+      <li>In cima c'è sempre il <b>TOTALE</b> dello sbarco.</li>
+    </ol>
+    <p>Lo schermo resta acceso durante il conteggio. Ogni tocco è salvato subito: se l'app si chiude, il conteggio riparte da dov'era.</p>
+  </details>
+
+  <details><summary>2. Errori e tocchi involontari</summary>
+    <ul>
+      <li><span class="k">↶ ANNULLA ULTIMO</span> toglie l'ultimo tocco. Sullo stesso pulsante è scritto cosa verrà tolto (UOMO, DONNA o MINORE). Si può premere più volte.</li>
+      <li><span class="k">Blocca</span> evita conteggi involontari, ad esempio col telefono in tasca. Per sbloccare tieni premuto il cerchio per 1,5 secondi.</li>
+      <li>Se due tocchi sulla stessa fascia sono troppo ravvicinati ne conta uno solo (anti-rimbalzo, regolabile in Impostazioni).</li>
+    </ul>
+  </details>
+
+  <details><summary>3. Fine sbarco e rapporto</summary>
+    <ol>
+      <li>Premi <span class="k">Fine sbarco</span> e conferma: viene segnata l'<b>ora di fine</b>.</li>
+      <li>Si apre il <b>rapporto dello sbarco</b>: puoi <span class="k">Condividi</span> (WhatsApp, e-mail), <span class="k">Copia</span> o scaricarlo come file di testo.</li>
+    </ol>
+    <div class="es">SBARCO N. 2
+Inizio sbarco: 30/11/2026 ore 21:40
+Fine sbarco: 30/11/2026 ore 22:17
+Luogo di sbarco: Pantelleria
+
+TOTALE UOMINI: 24
+TOTALE DONNE: 7
+TOTALE MINORI: 4
+TOTALE PERSONE: 35</div>
+    <p>Dall'elenco, <span class="k">Rapporto sbarchi</span> mostra gli sbarchi di un giorno (o tutti), ognuno con i tasti <span class="k">Copia</span> e <span class="k">Invia</span>, e in fondo il riepilogo generale.</p>
+  </details>
+
+  <details><summary>4. Correggere uno sbarco, anche precedente</summary>
+    <ol>
+      <li>Nell'elenco premi <span class="k">Correggi dati</span> accanto allo sbarco.</li>
+      <li>Correggi con <span class="k">+</span> e <span class="k">−</span>, oppure <b>tocca il numero</b> e scrivi quello esatto.</li>
+      <li>Puoi cambiare anche luogo, ora di inizio e di fine, riferimento e note.</li>
+      <li>Per riprendere a contare premi <span class="k">Riapri e continua a contare</span>: l'ora di fine si cancella e verrà segnata di nuovo al prossimo «Fine sbarco».</li>
+    </ol>
+  </details>
+
+  <details><summary>5. Unire i conteggi di due operatori</summary>
+    <p>Serve quando lo stesso sbarco è contato da due colleghi, ad esempio su due passerelle o due mezzi diversi. Entrambi devono avere questa app.</p>
+    <p><b>Il collega che invia:</b></p>
+    <ol>
+      <li>In <span class="k">Impostazioni → Operatore</span> scrive il proprio nome, una volta sola.</li>
+      <li>Conta lo sbarco sul suo telefono come al solito.</li>
+      <li>Apre <span class="k">Rapporto sbarchi</span>, sceglie il giorno e preme <span class="k">Copia</span> (o <span class="k">Invia</span>) sotto lo sbarco che interessa.</li>
+      <li>Lo manda su <b>WhatsApp</b> a chi tiene il totale. Il messaggio contiene il rapporto e, in fondo, un <b>codice per unire</b>.</li>
+    </ol>
+    <p><b>Chi riceve e tiene il totale:</b></p>
+    <ol>
+      <li>In WhatsApp tiene premuto il messaggio e lo <b>copia</b>.</li>
+      <li>Nell'app, dall'elenco, preme <span class="k">Unisci rapporto collega</span> e incolla il messaggio (o <span class="k">Incolla dagli appunti</span>), poi <span class="k">Avanti</span>.</li>
+      <li>L'app propone lo sbarco più simile (stesso giorno, ora più vicina, stesso luogo). Se è un altro lo scegli dall'elenco, oppure scegli <b>Nuovo sbarco</b>.</li>
+      <li>Controlla il nome del collega e premi <span class="k">Unisci</span>. Il totale dello sbarco ora comprende anche il suo conteggio.</li>
+    </ol>
+    <p>Dalla scheda di uno sbarco puoi anche usare <span class="k">Incolla rapporto collega</span>, che unisce direttamente a quello sbarco.</p>
+    <p><b>Controlli automatici:</b></p>
+    <ul>
+      <li>se il collega manda di nuovo lo stesso sbarco aggiornato, il suo conteggio viene <b>sostituito</b>, non sommato due volte;</li>
+      <li>se il conteggio del collega comprende già il tuo, l'app avvisa che <b>non serve unire</b>;</li>
+      <li>va bene anche un rapporto senza codice: l'app legge i numeri dal testo;</li>
+      <li>senza telefono o senza rete usa <span class="k">Aggiungi a mano</span> nella scheda dello sbarco (nome e tre numeri).</li>
+    </ul>
+    <p>Nel rapporto finale compare una riga con quanti ne ha contati ciascuno, es. «(conteggio di 2 operatori: Torresi 24, Rossi 11)».</p>
+  </details>
+
+  <details><summary>6. Cambio di team o di telefono</summary>
+    <ol>
+      <li>Sul vecchio telefono: <span class="k">Backup e ripristino → Crea backup</span> e invia il file o il testo.</li>
+      <li>Sul nuovo telefono: <span class="k">Backup e ripristino → Ripristina</span>. Gli sbarchi mancanti vengono aggiunti, quelli già presenti restano.</li>
+    </ol>
+    <p>I dati restano <b>solo sul telefono</b>: conviene fare un backup a fine turno.</p>
+  </details>
+
+  <details><summary>7. iPhone e aggiornamenti</summary>
+    <ul>
+      <li>Sull'iPhone l'app non può vibrare (limite di Apple): valgono i toni. Con l'interruttore silenzioso attivo i toni possono non sentirsi.</li>
+      <li>L'app si aggiorna da sola quando c'è rete. Durante un conteggio l'aggiornamento aspetta la prossima apertura.</li>
+    </ul>
+  </details>
 </div></section>
 
 <!-- BACKUP -->
@@ -343,7 +445,7 @@ function durata(s){
 const nome=s=>`Sbarco n. ${s.n}`;
 
 /* ---------- navigazione ---------- */
-const VIEWS={lista:rLista,nuovo:rNuovo,conta:rConta,scheda:rScheda,impostazioni:rImp,backup:()=>{},rapporto:rRapporto};
+const VIEWS={lista:rLista,nuovo:rNuovo,conta:rConta,scheda:rScheda,impostazioni:rImp,backup:()=>{},rapporto:rRapporto,guida:()=>{}};
 function go(v,replace){
   if(location.hash==='#'+v){render();return}
   if(replace)location.replace('#'+v);else location.hash=v;
