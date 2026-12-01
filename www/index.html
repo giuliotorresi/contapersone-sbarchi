@@ -389,7 +389,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
     <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
   <div class="info">
-    <b>Contapersone Sbarchi</b> · versione 1.8<br>
+    <b>Contapersone Sbarchi</b> · versione 1.8.1<br>
     Autore: ACC Giulio Torresi – Questura di Perugia<br>
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
@@ -554,6 +554,8 @@ function load(){
   return normalizza(JSON.parse(JSON.stringify(DEF)));
 }
 let db=load();
+/* numero del prossimo sbarco: segue l'ultimo sbarco esistente (gli sbarchi eliminati non contano) */
+function prossimoN(){const n=Math.max(0,...db.sbarchi.map(s=>+s.n||0))+1;db.seq=n;return n}
 let warned=false;
 /* Doppio salvataggio a ogni tocco:
    1) localStorage: immediato, ma il telefono lo scrive su disco solo dopo alcuni secondi;
@@ -663,7 +665,7 @@ function rNuovo(){
 $('#nForm').onsubmit=e=>{
   e.preventDefault();
   sblocca();
-  const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,
+  const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:prossimoN(),
     luogo:$('#nLuogo').value.trim(),inizio:$('#nInizio').value||nowLocal(),fine:'',
     rif:$('#nRif').value.trim(),note:$('#nNote').value.trim(),U:0,D:0,M:0,log:[],parti:[],stato:'corso',creato:Date.now()};
   db.sbarchi.push(s);db.attivo=s.id;db.ultimoLuogo=s.luogo;save();
@@ -995,7 +997,7 @@ async function unisciUno(d,destId){
   d.op=$('#uOp').value.trim()||d.op;
   let s;
   if(dest==='_new'){
-    s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,luogo:d.luogo,inizio:d.inizio||nowLocal(),fine:d.fine,
+    s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:prossimoN(),luogo:d.luogo,inizio:d.inizio||nowLocal(),fine:d.fine,
       rif:'',note:'',U:0,D:0,M:0,log:[],parti:[],stato:'confermare',creato:Date.now()};
     db.sbarchi.push(s);
   }else s=db.sbarchi.find(x=>x.id===dest);
@@ -1148,12 +1150,12 @@ function importa(txt){
   const ids=new Set(db.sbarchi.map(s=>s.id));let n=0;
   for(const s of arr){
     if(!s||!s.id||ids.has(s.id))continue;
-    const x={id:String(s.id),n:+s.n||++db.seq,luogo:String(s.luogo||''),inizio:String(s.inizio||''),fine:String(s.fine||''),rif:String(s.rif||''),note:String(s.note||''),
+    const x={id:String(s.id),n:+s.n||prossimoN(),luogo:String(s.luogo||''),inizio:String(s.inizio||''),fine:String(s.fine||''),rif:String(s.rif||''),note:String(s.note||''),
       U:Math.max(0,+s.U||0),D:Math.max(0,+s.D||0),M:Math.max(0,+s.M||0),log:Array.isArray(s.log)?s.log:[],stato:STATI[s.stato]?s.stato:(s.chiuso?'concluso':'corso'),creato:+s.creato||Date.now(),
       parti:Array.isArray(s.parti)?s.parti.filter(p=>p&&typeof p==='object').map(p=>({op:String(p.op||'Operatore'),U:num(p.U),D:num(p.D),M:num(p.M),src:String(p.src||''),agg:+p.agg||0})):[]};
     db.sbarchi.push(x);ids.add(x.id);n++;
   }
-  db.seq=Math.max(db.seq,...db.sbarchi.map(s=>s.n));
+  db.seq=Math.max(0,...db.sbarchi.map(s=>+s.n||0));
   save();toast(n?`Ripristinati ${n} sbarchi`:'Nessuno sbarco nuovo nel backup');
   if(n)go('lista');
 }
