@@ -1,4 +1,4 @@
-# Contapersone Sbarchi – v1.5
+# Contapersone Sbarchi – v1.6
 
 App per contare **UOMO, DONNA e MINORE** (persone apparentemente sotto i 18 anni, senza distinzione di sesso) durante uno sbarco, con tre pulsanti grandi che si usano senza guardare lo schermo. Ogni sbarco viene salvato con i propri conteggi.
 
@@ -95,7 +95,7 @@ Serve un Mac con Xcode e un account Apple Developer: `npm i @capacitor/ios@^8 &&
 ## Note importanti
 
 - **I dati restano solo sul telefono.** Al cambio di team (DP) o di telefono: *Backup e ripristino → Crea backup* sul vecchio, *Ripristina* sul nuovo. Il ripristino aggiunge gli sbarchi mancanti senza cancellare quelli presenti.
-- **iPhone non vibra** dalle app web (limite di Apple): sull'iPhone valgono i **toni**. Con l'interruttore silenzioso attivo l'iPhone può non emettere i toni.
+- **iPhone:** il segnale principale sono i **toni**. Da iOS 17 si sentono anche con l'interruttore silenzioso attivo; da iOS 18 c'è anche un leggero tocco al posto della vibrazione. Dopo aver riaperto l'app l'iPhone attiva l'audio al primo tocco.
 - Se si toglie l'app web dalla schermata Home, o si cancellano i dati del browser, i conteggi si perdono: fare un backup a fine turno.
 
 Autore: ACC Giulio Torresi – Questura di Perugia · giulio.torresi@poliziadistato.it
