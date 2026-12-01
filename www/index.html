@@ -274,7 +274,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
     <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
   <div class="info">
-    <b>Contapersone Sbarchi</b> · versione 1.5<br>
+    <b>Contapersone Sbarchi</b> · versione 1.6<br>
     Autore: ACC Giulio Torresi – Questura di Perugia<br>
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
@@ -366,7 +366,8 @@ TOTALE PERSONE: 35</div>
 
   <details><summary>7. iPhone e aggiornamenti</summary>
     <ul>
-      <li>Sull'iPhone l'app non può vibrare (limite di Apple): valgono i toni. Con l'interruttore silenzioso attivo i toni possono non sentirsi.</li>
+      <li>Sull'iPhone il segnale principale sono i <b>toni</b>; da iOS 18 si sente anche un leggero tocco al posto della vibrazione. Da iOS 17 i toni si sentono anche con l'interruttore silenzioso attivo: alza il volume con i tasti laterali.</li>
+      <li>Se dopo aver riaperto l'app il primo tocco non suona, è normale: l'iPhone attiva l'audio al primo tocco e da lì in poi i toni funzionano.</li>
       <li>L'app si aggiorna da sola quando c'è rete. Durante un conteggio l'aggiornamento aspetta la prossima apertura.</li>
     </ul>
   </details>
@@ -499,7 +500,7 @@ function rNuovo(){
 }
 $('#nForm').onsubmit=e=>{
   e.preventDefault();
-  primeAudio();
+  sblocca();
   const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:++db.seq,
     luogo:$('#nLuogo').value.trim(),inizio:$('#nInizio').value||nowLocal(),fine:'',
     rif:$('#nRif').value.trim(),note:$('#nNote').value.trim(),U:0,D:0,M:0,log:[],parti:[],chiuso:false,creato:Date.now()};
@@ -532,7 +533,7 @@ function conta(c,band){
   if(band){band.classList.add('hit');setTimeout(()=>band.classList.remove('hit'),110)}
 }
 document.querySelectorAll('.band').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{e.preventDefault();primeAudio();if(!locked)conta(b.dataset.c,b)});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!locked)conta(b.dataset.c,b)});
   b.addEventListener('click',e=>e.preventDefault());
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
@@ -580,24 +581,59 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- segnali: vibrazione e suono ---------- */
 const VIB={U:[70],D:[70],M:[70],X:[350]};
 /* toni ben distinti per altezza e timbro; annulla = due note discendenti */
-const TONI={U:[[330,'square',0.16,130]],D:[[660,'triangle',0.42,130]],M:[[1320,'sine',0.38,110]],X:[[620,'sawtooth',0.12,120],[260,'sawtooth',0.14,220]]};
-function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
-let ac=null;
-function primeAudio(){
+const TONI={U:[[330,'square',0.22,130]],D:[[660,'triangle',0.6,130]],M:[[1320,'sine',0.5,110]],X:[[620,'sawtooth',0.16,120],[260,'sawtooth',0.18,220]]};
+
+/* Vibrazione. Su iPhone il sito non puo' usare navigator.vibrate: si usa il "tic" di sistema
+   di un interruttore nascosto (funziona da iOS 18 in poi; nelle versioni precedenti non fa nulla). */
+let tic=null;
+if(!navigator.vibrate&&isIOS){
+  tic=document.createElement('label');tic.setAttribute('aria-hidden','true');
+  tic.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;overflow:hidden';
+  tic.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(tic);
+}
+function vib(p){
+  try{
+    if(navigator.vibrate)navigator.vibrate(p);
+    else if(tic){tic.click();if(p[0]>200)setTimeout(()=>tic.click(),140)}
+  }catch(e){}
+}
+
+/* Suono. iPhone (e Android) attivano l'audio solo dopo un tocco "completo" (dito sollevato):
+   al primo tocco l'audio viene sbloccato e il tono in attesa viene suonato subito dopo. */
+let ac=null,inAttesa=null,sbloccato=false;
+function contesto(){
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}
+  return ac;
+}
+function sblocca(){
   if(!db.set.suono)return;
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
+  try{
+    // iPhone con iOS 17+: i toni si sentono anche con l'interruttore silenzioso attivo
+    if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
+    const c=contesto();if(!c)return;
+    if(!sbloccato){const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0);sbloccato=true}
+    if(c.state!=='running'){const r=c.resume();if(r&&r.then)r.then(suonaAttesa,()=>{})}
+    else suonaAttesa();
+  }catch(e){}
+}
+function suonaAttesa(){if(inAttesa&&ac&&ac.state==='running'){const q=inAttesa;inAttesa=null;suona(q)}}
+['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,sblocca,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ac&&ac.state!=='running'){try{ac.resume()}catch(e){}}});
+function suona(seq){
+  const c=ac;let t=c.currentTime+0.005;
+  for(const[f,tipo,vol,dur]of seq){
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=tipo;o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur/1000+0.02);
+    t+=(dur+20)/1000;
+  }
 }
 function tono(seq){
   try{
-    primeAudio();if(!ac)return;
-    let t=ac.currentTime+0.005;
-    for(const[f,tipo,vol,dur]of seq){
-      const o=ac.createOscillator(),g=ac.createGain();
-      o.type=tipo;o.frequency.value=f;
-      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur/1000);
-      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur/1000+0.02);
-      t+=(dur+20)/1000;
-    }
+    const c=contesto();if(!c)return;
+    if(c.state==='running'){inAttesa=null;suona(seq)}
+    else{inAttesa=seq;const r=c.resume();if(r&&r.then)r.then(suonaAttesa,()=>{})}
   }catch(e){}
 }
 function segnale(c,n){
@@ -795,13 +831,13 @@ function riepilogo(s){
 /* ---------- impostazioni ---------- */
 function rImp(){
   $('#iVib').checked=db.set.vib;$('#iSuono').checked=db.set.suono;$('#iAnti').value=String(db.set.anti);$('#iOp').value=db.set.op||'';
-  if(!navigator.vibrate)$('#iVibNote').textContent='Non disponibile su questo telefono (iPhone): usa il suono.';
+  if(!navigator.vibrate)$('#iVibNote').textContent=tic?'Su iPhone: un leggero tocco a ogni conteggio (da iOS 18 in poi). Il suono resta il segnale principale.':'Non disponibile su questo telefono: usa il suono.';
 }
 $('#iVib').onchange=e=>{db.set.vib=e.target.checked;save()};
-$('#iSuono').onchange=e=>{db.set.suono=e.target.checked;save();primeAudio()};
+$('#iSuono').onchange=e=>{db.set.suono=e.target.checked;save();sblocca()};
 $('#iAnti').onchange=e=>{db.set.anti=+e.target.value;save()};
 $('#iOp').onchange=e=>{db.set.op=e.target.value.trim();save()};
-$('#iProva').onclick=()=>{primeAudio();const q=['U','D','M','X'];let i=0;const f=()=>{segnale(q[i],1);toast(q[i]==='X'?'ANNULLA':CAT[q[i]]);if(++i<q.length)setTimeout(f,1300)};f()};
+$('#iProva').onclick=()=>{sblocca();const q=['U','D','M','X'];let i=0;const f=()=>{segnale(q[i],1);toast(q[i]==='X'?'ANNULLA':CAT[q[i]]);if(++i<q.length)setTimeout(f,1300)};f()};
 
 /* ---------- esportazione, backup ---------- */
 const oggi=()=>nowLocal().slice(0,10);
