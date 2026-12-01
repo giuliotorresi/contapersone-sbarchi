@@ -290,11 +290,11 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
     <button class="btn" id="undo">↶ ANNULLA ULTIMO</button>
   </div>
   <div class="fasce" id="fasce">
-    <button class="band D" data-c="D"><span class="lab">DONNA</span><span class="num" id="nD">0</span><span class="plus">TONO MEDIO · 2 IMPULSI</span></button>
+    <button class="band D" data-c="D"><span class="lab">DONNA</span><span class="num" id="nD">0</span></button>
     <div class="neutra" aria-hidden="true"></div>
-    <button class="band M" data-c="M"><span class="lab">MINORE</span><span class="num" id="nM">0</span><span class="plus">TONO ACUTO · IMPULSO LUNGO</span></button>
+    <button class="band M" data-c="M"><span class="lab">MINORE</span><span class="num" id="nM">0</span></button>
     <div class="neutra" aria-hidden="true"></div>
-    <button class="band U" data-c="U"><span class="lab">UOMO</span><span class="num" id="nU">0</span><span class="plus">TONO GRAVE · 1 IMPULSO</span></button>
+    <button class="band U" data-c="U"><span class="lab">UOMO</span><span class="num" id="nU">0</span></button>
   </div>
   <div class="bar bot">
     <button class="btn" id="lock">Blocca</button>
@@ -389,7 +389,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
     <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
   <div class="info">
-    <b>Contapersone Sbarchi</b> · versione 1.8.1<br>
+    <b>Contapersone Sbarchi</b> · versione 1.8.2<br>
     Autore: ACC Giulio Torresi – Questura di Perugia<br>
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
@@ -778,17 +778,63 @@ function vib(p,n){
   }catch(e){}
 }
 
-/* Suono. iPhone (e Android) attivano l'audio solo dopo un tocco "completo" (dito sollevato):
-   al primo tocco l'audio viene sbloccato e il tono in attesa viene suonato subito dopo. */
+/* Suono.
+   iPhone: i toni sono piccoli file audio (WAV) creati all'avvio e suonati con elementi <audio>.
+   Su iPhone e' il modo piu' affidabile: il motore Web Audio di Safari dopo un po' smette di suonare
+   (blocco schermo, notifiche, chiamate, cuffie). Gli elementi si sbloccano al primo tocco.
+   Android e computer: Web Audio, ricreato in automatico se il sistema lo sospende. */
+const AUDIO_HTML=isIOS||/audiohtml/.test(location.search);
+function wav(seq){
+  const sr=22050;let N=Math.round(sr*0.01);
+  for(const q of seq)N+=Math.round(sr*(q[3]+20)/1000);
+  const buf=new ArrayBuffer(44+N*2),dv=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');dv.setUint32(4,36+N*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,N*2,true);
+  const LIV={square:0.33,triangle:0.95,sine:0.85,sawtooth:0.45};
+  let i=0;
+  for(const[f,tipo,,dur]of seq){
+    const n=Math.round(sr*dur/1000),att=Math.round(sr*0.008),g=Math.round(sr*0.02);
+    for(let k=0;k<n;k++){
+      const ph=(k*f/sr)%1;
+      const x=tipo==='sine'?Math.sin(2*Math.PI*ph):tipo==='square'?(ph<.5?1:-1):tipo==='triangle'?1-4*Math.abs(ph-.5):2*ph-1;
+      const env=k<att?k/att:Math.exp(-5*(k-att)/Math.max(1,n-att));
+      dv.setInt16(44+2*i++,Math.round(Math.max(-1,Math.min(1,x*LIV[tipo]*env))*32767),true);
+    }
+    for(let k=0;k<g&&i<N;k++)dv.setInt16(44+2*i++,0,true);
+  }
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+let pool=null,pIdx={},htmlPronto=false,htmlInCorso=false;
+function preparaPool(){
+  if(pool)return;pool={};
+  for(const k in TONI){const url=wav(TONI[k]);pool[k]=[0,1,2].map(()=>{const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.src=url;return a});pIdx[k]=0}
+}
+function sbloccaHTML(){
+  preparaPool();if(htmlPronto||htmlInCorso)return;htmlInCorso=true;
+  const tutti=Object.values(pool).flat();let resto=tutti.length,ok=0;
+  const fine=(a,v)=>{try{a.pause();a.currentTime=0}catch(e){}a.muted=false;if(v)ok++;if(--resto===0){htmlInCorso=false;htmlPronto=ok>0}};
+  tutti.forEach(a=>{
+    try{a.muted=true;const pr=a.play();if(pr&&pr.then)pr.then(()=>fine(a,true),()=>fine(a,false));else fine(a,true)}
+    catch(e){fine(a,false)}
+  });
+}
+function suonaHTML(k){
+  preparaPool();const L=pool[k];if(!L)return;
+  pIdx[k]=(pIdx[k]+1)%L.length;const a=L[pIdx[k]];
+  try{a.muted=false;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{htmlPronto=false})}catch(e){}
+}
+/* diagnosi (usata dal collaudo) */
+window.__statoAudio=()=>({html:AUDIO_HTML,pronto:htmlPronto,src:pool?Object.fromEntries(Object.entries(pool).map(([k,v])=>[k,v[0].src])):null,errori:pool?Object.values(pool).flat().filter(a=>a.error).length:0});
 let ac=null,inAttesa=null,sbloccato=false;
 function contesto(){
+  if(ac&&(ac.state==='closed'||ac.state==='interrupted')){try{ac.close()}catch(e){}ac=null;sbloccato=false}
   if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}
   return ac;
 }
 function sblocca(){
   if(!db.set.suono)return;
+  if(AUDIO_HTML){sbloccaHTML();return}
   try{
-    // iPhone con iOS 17+: i toni si sentono anche con l'interruttore silenzioso attivo
     if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
     const c=contesto();if(!c)return;
     if(!sbloccato){const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0);sbloccato=true}
@@ -798,7 +844,11 @@ function sblocca(){
 }
 function suonaAttesa(){if(inAttesa&&ac&&ac.state==='running'){const q=inAttesa;inAttesa=null;suona(q)}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,sblocca,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ac&&ac.state!=='running'){try{ac.resume()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  if(AUDIO_HTML)return;
+  if(ac&&ac.state!=='running'){try{const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+});
 function suona(seq){
   const c=ac;let t=c.currentTime+0.005;
   for(const[f,tipo,vol,dur]of seq){
@@ -809,7 +859,9 @@ function suona(seq){
     t+=(dur+20)/1000;
   }
 }
-function tono(seq){
+function tono(k){
+  if(AUDIO_HTML){suonaHTML(k);return}
+  const seq=TONI[k];
   try{
     const c=contesto();if(!c)return;
     if(c.state==='running'){inAttesa=null;suona(seq)}
@@ -818,7 +870,7 @@ function tono(seq){
 }
 function segnale(c,n){
   if(db.set.vib)vib(VIB[c],TIC[c]);
-  if(db.set.suono)tono(TONI[c]);
+  if(db.set.suono)tono(c);
 }
 
 /* ---------- scheda (riepilogo dello sbarco) ---------- */
