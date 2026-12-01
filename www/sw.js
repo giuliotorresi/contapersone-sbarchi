@@ -1,5 +1,5 @@
 // Contapersone Sbarchi – service worker: l'app funziona anche senza rete.
-const CACHE = 'contapersone-v1.4';
+const CACHE = 'contapersone-v1.5';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

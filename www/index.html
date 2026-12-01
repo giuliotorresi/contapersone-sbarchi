@@ -72,13 +72,21 @@ label.f span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;min-height:50px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:17px}
 textarea{min-height:90px;resize:vertical}
 /* conteggio */
-#v-conta.on{display:grid;position:fixed;inset:0;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;
+#v-conta.on{display:grid;position:fixed;inset:0;grid-template-rows:minmax(0,.5fr) auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;
 padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) calc(var(--sl) + 8px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .bar .btn{min-height:52px;padding:8px 14px}
-.totbox{text-align:center;line-height:1.05}
-.totbox .lbl{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.totbox .v{font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
+.totc{background:var(--panel2);border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6vw;overflow:hidden;font-weight:850}
+.totc .lab{display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:clamp(18px,min(7vw,4.6vh),40px);letter-spacing:.03em;line-height:1.05}
+.totc .tinfo{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.totc .tinfo:empty{display:none}
+.totc .num{font-size:clamp(40px,min(20vw,9vh),130px);font-variant-numeric:tabular-nums;line-height:1}
+.bar.top{grid-template-columns:auto minmax(0,1fr)}
+.bar.bot{grid-template-columns:repeat(2,minmax(0,1fr))}
+#undo{width:100%;justify-content:center;font-size:17px;white-space:nowrap;overflow:hidden}
+#undo .cat{margin-left:6px}
+#undo .cat.U{color:#8fb6ff}#undo .cat.D{color:#ff8fb0}#undo .cat.M{color:var(--M)}
+#undo:disabled{opacity:.45}
 #undo{border-color:#5a6577;font-size:17px}
 .band{position:relative;border:0;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;color:#fff;
 font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filter .07s}
@@ -87,7 +95,6 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 .band.U{background:var(--U)}.band.D{background:var(--D)}.band.M{background:var(--M);color:#1d1500}
 .band.hit{filter:brightness(1.4);transform:scale(.985)}
 .band .plus{position:absolute;left:6vw;bottom:8px;font-size:12px;font-weight:700;opacity:.75;letter-spacing:.04em}
-#last{font-size:14px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #veil{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,12,.78);z-index:5;text-align:center;padding:24px}
 #veil.on{display:grid}
 #veil .k{width:150px;height:150px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;margin:0 auto 16px;font-weight:800;font-size:18px;position:relative;touch-action:none}
@@ -95,8 +102,9 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 #veil .k.hold::after{animation:fill 1.5s linear forwards}
 @keyframes fill{to{clip-path:inset(0 0 0 0)}}
 @media (orientation:landscape) and (max-height:560px){
- #v-conta.on{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:repeat(3,minmax(0,1fr))}
- #v-conta .bar{grid-column:1/-1}
+ #v-conta.on{grid-template-rows:minmax(0,.5fr) auto minmax(0,1fr) auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #v-conta .bar,#v-conta .totc{grid-column:1/-1}
+ .totc .num{font-size:clamp(36px,18vh,110px)}
  .band{flex-direction:column;justify-content:center;gap:4px;padding:0 10px}
  .band .num{font-size:clamp(56px,22vh,140px)}
  .band .lab{font-size:clamp(18px,6vh,30px)}
@@ -191,17 +199,16 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 
 <!-- CONTEGGIO -->
 <section class="view" id="v-conta">
-  <div class="bar">
+  <div class="totc" aria-live="polite"><span class="lab">TOTALE<span class="tinfo" id="cTitle"></span><span class="tinfo" id="cAltri"></span></span><span class="num" id="cTot">0</span></div>
+  <div class="bar top">
     <button class="btn ghost" data-go="lista" aria-label="Torna all'elenco">‹</button>
-    <div class="totbox"><div class="lbl" id="cTitle"></div><div class="v">TOT <span id="cTot">0</span></div><div class="sub2" id="cAltri"></div></div>
-    <button class="btn" id="undo">↶ ANNULLA</button>
+    <button class="btn" id="undo">↶ ANNULLA ULTIMO</button>
   </div>
   <button class="band U" data-c="U"><span class="lab">UOMO</span><span class="num" id="nU">0</span><span class="plus">TONO GRAVE</span></button>
   <button class="band D" data-c="D"><span class="lab">DONNA</span><span class="num" id="nD">0</span><span class="plus">TONO MEDIO</span></button>
   <button class="band M" data-c="M"><span class="lab">MINORE</span><span class="num" id="nM">0</span><span class="plus">TONO ACUTO</span></button>
-  <div class="bar">
+  <div class="bar bot">
     <button class="btn" id="lock">Blocca</button>
-    <div id="last">Tocca una fascia per contare</div>
     <button class="btn" id="fine">Fine sbarco</button>
   </div>
   <div id="veil"><div><div class="k" id="unlockKey">TIENI<br>PREMUTO</div><div>Schermo bloccato.<br>Tieni premuto il cerchio per sbloccare.</div></div></div>
@@ -249,7 +256,6 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <h2>Segnali a ogni tocco</h2>
   <label class="opt"><span class="grow">Vibrazione<small id="iVibNote">Una vibrazione breve a ogni tocco · Annulla: una vibrazione lunga</small></span><input type="checkbox" class="sw" id="iVib"></label>
   <label class="opt"><span class="grow">Suono<small>Un tono diverso per categoria: Uomo grave · Donna medio · Minore acuto · Annulla: due note che scendono</small></span><input type="checkbox" class="sw" id="iSuono"></label>
-  <label class="opt"><span class="grow">Voce<small>Dice categoria e conteggio (es. «donna 12»)</small></span><input type="checkbox" class="sw" id="iVoce"></label>
   <div class="row"><button class="btn" id="iProva">Prova i segnali</button></div>
   <h2>Operatore</h2>
   <label class="f"><span>Nome con cui questo telefono invia i conteggi ai colleghi</span><input type="text" id="iOp" autocomplete="off" placeholder="es. Torresi"></label>
@@ -257,7 +263,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
     <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
   <div class="info">
-    <b>Contapersone Sbarchi</b> · versione 1.4<br>
+    <b>Contapersone Sbarchi</b> · versione 1.5<br>
     Autore: ACC Giulio Torresi – Questura di Perugia<br>
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
@@ -299,7 +305,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={U:'UOMO',D:'DONNA',M:'MINORE'};
 const KEY='contapersone-sbarchi.v1';
-const DEF={sbarchi:[],seq:0,attivo:null,ultimoLuogo:'',set:{vib:true,suono:true,voce:false,anti:80,op:''}};
+const DEF={sbarchi:[],seq:0,attivo:null,ultimoLuogo:'',set:{vib:true,suono:true,anti:80,op:''}};
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 let inFrame=false;try{inFrame=window.top!==window.self}catch(e){inFrame=true}
@@ -408,7 +414,8 @@ function rConta(){
   const a=altri(s),na=a.U+a.D+a.M;
   $('#cAltri').textContent=parti(s).length?`di cui ${na} da altri operatori`:'';
   const l=s.log[s.log.length-1];
-  $('#last').textContent=l?`Ultimo: ${l[2]>0?'+':''}${l[2]} ${CAT[l[1]]}`:'Tocca una fascia per contare';
+  $('#undo').innerHTML=l?`↶ ANNULLA ULTIMO:<span class="cat ${l[1]}">${CAT[l[1]]}</span>`:'↶ ANNULLA ULTIMO';
+  $('#undo').disabled=!l;
 }
 const lastHit={U:0,D:0,M:0};
 function conta(c,band){
@@ -468,7 +475,7 @@ async function keepAwake(on){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantAwake)keepAwake(true)});
 
-/* ---------- segnali: vibrazione, suono, voce ---------- */
+/* ---------- segnali: vibrazione e suono ---------- */
 const VIB={U:[70],D:[70],M:[70],X:[350]};
 /* toni ben distinti per altezza e timbro; annulla = due note discendenti */
 const TONI={U:[[330,'square',0.16,130]],D:[[660,'triangle',0.42,130]],M:[[1320,'sine',0.38,110]],X:[[620,'sawtooth',0.12,120],[260,'sawtooth',0.14,220]]};
@@ -491,13 +498,9 @@ function tono(seq){
     }
   }catch(e){}
 }
-function voce(txt){
-  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';u.rate=1.35;speechSynthesis.speak(u)}catch(e){}
-}
 function segnale(c,n){
   if(db.set.vib)vib(VIB[c]);
   if(db.set.suono)tono(TONI[c]);
-  if(db.set.voce)voce(c==='X'?'annullato':`${CAT[c].toLowerCase()} ${n}`);
 }
 
 /* ---------- scheda ---------- */
@@ -689,12 +692,11 @@ function riepilogo(s){
 
 /* ---------- impostazioni ---------- */
 function rImp(){
-  $('#iVib').checked=db.set.vib;$('#iSuono').checked=db.set.suono;$('#iVoce').checked=db.set.voce;$('#iAnti').value=String(db.set.anti);$('#iOp').value=db.set.op||'';
-  if(!navigator.vibrate)$('#iVibNote').textContent='Non disponibile su questo telefono (iPhone): usa il suono o la voce.';
+  $('#iVib').checked=db.set.vib;$('#iSuono').checked=db.set.suono;$('#iAnti').value=String(db.set.anti);$('#iOp').value=db.set.op||'';
+  if(!navigator.vibrate)$('#iVibNote').textContent='Non disponibile su questo telefono (iPhone): usa il suono.';
 }
 $('#iVib').onchange=e=>{db.set.vib=e.target.checked;save()};
 $('#iSuono').onchange=e=>{db.set.suono=e.target.checked;save();primeAudio()};
-$('#iVoce').onchange=e=>{db.set.voce=e.target.checked;save()};
 $('#iAnti').onchange=e=>{db.set.anti=+e.target.value;save()};
 $('#iOp').onchange=e=>{db.set.op=e.target.value.trim();save()};
 $('#iProva').onclick=()=>{primeAudio();const q=['U','D','M','X'];let i=0;const f=()=>{segnale(q[i],1);toast(q[i]==='X'?'ANNULLA':CAT[q[i]]);if(++i<q.length)setTimeout(f,1300)};f()};
