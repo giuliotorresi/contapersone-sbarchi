@@ -692,9 +692,9 @@ function conta(c,band){
   lastHit[c]=t;
   s[c]++;s.log.push([Date.now(),c,1]);
   if(s.stato!=='corso'){s.stato='corso';s.fine=''}
-  save();rConta();
   segnale(c,s[c]);
   if(band){band.classList.add('hit');setTimeout(()=>band.classList.remove('hit'),110)}
+  rConta();save();
 }
 /* Tocchi. Normale: conta appena il dito tocca la fascia.
    Pioggia: conta al sollevamento, solo se il dito e' rimasto 0,12-1,5 s quasi fermo
@@ -721,7 +721,7 @@ function annulla(){
   const l=s.log.pop();
   if(!l){toast('Niente da annullare');return}
   s[l[1]]=Math.max(0,s[l[1]]-l[2]);
-  save();rConta();segnale('X');
+  segnale('X');rConta();save();
   toast(`Annullato: ${l[2]>0?'+':''}${l[2]} ${CAT[l[1]]}`);
 }
 $('#undo').onclick=()=>{if(!locked)annulla()};
@@ -779,11 +779,18 @@ function vib(p,n){
 }
 
 /* Suono.
-   iPhone: i toni sono piccoli file audio (WAV) creati all'avvio e suonati con elementi <audio>.
-   Su iPhone e' il modo piu' affidabile: il motore Web Audio di Safari dopo un po' smette di suonare
-   (blocco schermo, notifiche, chiamate, cuffie). Gli elementi si sbloccano al primo tocco.
-   Android e computer: Web Audio, ricreato in automatico se il sistema lo sospende. */
-const AUDIO_HTML=isIOS||/audiohtml/.test(location.search);
+   Android e computer: Web Audio, ricreato in automatico se il sistema lo sospende.
+   iPhone: due motori insieme.
+   - Web Audio suona subito (nessun ritardo) ma Safari dopo pause, blocco schermo, notifiche o chiamate
+     a volte lo lascia muto: per questo viene usato solo se e' attivo da poco e il suo orologio avanza,
+     e viene ricreato da zero dopo ogni pausa (app in secondo piano o 20 s senza tocchi).
+   - Nei casi incerti (primo tocco dopo una pausa) suona con piccoli file audio (WAV) creati all'avvio
+     e suonati con elementi <audio>: piu' lenti a partire ma sempre affidabili.
+   ?audiohtml forza i soli file audio (collaudo). */
+const AUDIO_HTML=/audiohtml/.test(location.search);
+const IBRIDO=isIOS&&!AUDIO_HTML;
+const RIPOSO=20000;
+let ultimoSuono=0,orologio=null;
 function wav(seq){
   const sr=22050;let N=Math.round(sr*0.01);
   for(const q of seq)N+=Math.round(sr*(q[3]+20)/1000);
@@ -824,16 +831,31 @@ function suonaHTML(k){
   try{a.muted=false;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{htmlPronto=false})}catch(e){}
 }
 /* diagnosi (usata dal collaudo) */
-window.__statoAudio=()=>({html:AUDIO_HTML,pronto:htmlPronto,src:pool?Object.fromEntries(Object.entries(pool).map(([k,v])=>[k,v[0].src])):null,errori:pool?Object.values(pool).flat().filter(a=>a.error).length:0});
+window.__statoAudio=()=>({ibrido:IBRIDO,ac:ac?ac.state:null,sbloccato,html:AUDIO_HTML,pronto:htmlPronto,src:pool?Object.fromEntries(Object.entries(pool).map(([k,v])=>[k,v[0].src])):null,errori:pool?Object.values(pool).flat().filter(a=>a.error).length:0});
 let ac=null,inAttesa=null,sbloccato=false;
+function chiudiAC(){if(ac){try{ac.close()}catch(e){}}ac=null;sbloccato=false;orologio=null}
 function contesto(){
-  if(ac&&(ac.state==='closed'||ac.state==='interrupted')){try{ac.close()}catch(e){}ac=null;sbloccato=false}
-  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}
+  if(ac&&(ac.state==='closed'||ac.state==='interrupted'))chiudiAC();
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C({latencyHint:'interactive'})}catch(e){ac=new C()}}
   return ac;
+}
+/* iPhone: Web Audio e' affidabile in questo momento? (attivo, sbloccato, usato da poco, orologio che avanza) */
+function acSano(){
+  if(!ac||!sbloccato)return false;
+  const ora=performance.now(),ct=ac.currentTime,o=orologio;orologio={t:ora,ct};
+  let ok=ac.state==='running'&&ora-ultimoSuono<=RIPOSO;
+  if(ok&&o){const dt=(ora-o.t)/1000;if(dt>0.3&&ct-o.ct<dt*0.5)ok=false}
+  if(!ok)chiudiAC();   /* verra' ricreato al sollevamento del dito */
+  return ok;
 }
 function sblocca(){
   if(!db.set.suono)return;
   if(AUDIO_HTML){sbloccaHTML();return}
+  if(IBRIDO){
+    sbloccaHTML();
+    /* Web Audio sospeso: lo ricrea da zero dentro il tocco, cosi' parte subito */
+    if(ac&&ac.state!=='running')chiudiAC();
+  }
   try{
     if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
     const c=contesto();if(!c)return;
@@ -845,6 +867,7 @@ function sblocca(){
 function suonaAttesa(){if(inAttesa&&ac&&ac.state==='running'){const q=inAttesa;inAttesa=null;suona(q)}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,sblocca,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{
+  if(IBRIDO){if(document.visibilityState!=='visible')chiudiAC();return}
   if(document.visibilityState!=='visible')return;
   if(AUDIO_HTML)return;
   if(ac&&ac.state!=='running'){try{const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
@@ -862,6 +885,12 @@ function suona(seq){
 function tono(k){
   if(AUDIO_HTML){suonaHTML(k);return}
   const seq=TONI[k];
+  if(IBRIDO){
+    let ok=false;try{ok=acSano();if(ok)suona(seq)}catch(e){ok=false}
+    if(!ok)suonaHTML(k);
+    ultimoSuono=performance.now();
+    return;
+  }
   try{
     const c=contesto();if(!c)return;
     if(c.state==='running'){inAttesa=null;suona(seq)}
