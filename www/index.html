@@ -812,7 +812,12 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 
 /* ---------- avvio ---------- */
 if('serviceWorker' in navigator&&!native&&!inFrame&&(location.protocol==='https:'||location.hostname==='localhost')){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const giaControllata=!!navigator.serviceWorker.controller;let ricaricata=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!giaControllata||ricaricata)return;ricaricata=true;
+    if(location.hash==='#conta')toast('Nuova versione pronta: si attiva alla prossima apertura');else location.reload();
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
 render();
 }
