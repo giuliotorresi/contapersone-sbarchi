@@ -98,7 +98,7 @@ font-weight:850;touch-action:none;overflow:hidden;transition:transform .07s,filt
 :root{--zona:18px}
 :root[data-pioggia="1"]{--zona:36px}
 .fasce{display:flex;flex-direction:column;min-height:0}
-.fasce .band{flex:var(--w) 1 0;min-height:0;container-type:size}
+.fasce .band{flex:var(--w) 1 0;min-height:48px;container-type:size}
 .band.D{--w:15}.band.M{--w:25}.band.U{--w:60}
 #v-conta[data-layout=uniforme] .band{--w:1}
 .fasce .neutra{flex:0 0 var(--zona);margin:0 10px;border-radius:6px;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.07) 7px 14px)}
@@ -275,7 +275,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <div class="head"><button class="btn ghost" data-go="lista">‹ Elenco</button><h1 class="grow">Nuovo sbarco</h1></div>
   <form id="nForm">
     <label class="f"><span>Luogo / porto</span><input type="text" id="nLuogo" autocomplete="off" placeholder="es. Pantelleria – porto"></label>
-    <label class="f"><span>Data e ora di INIZIO sbarco</span><input type="datetime-local" id="nInizio" required></label>
+    <div class="mnote">L'ora di <b>inizio sbarco</b> viene segnata da sola al primo tocco su UOMO, DONNA o MINORE.</div>
     <label class="f"><span>Riferimento (natante, n. evento, assetto…) – facoltativo</span><input type="text" id="nRif" autocomplete="off"></label>
     <label class="f"><span>Note – facoltativo</span><textarea id="nNote"></textarea></label>
     <button class="btn ok big" type="submit">INIZIA CONTEGGIO</button>
@@ -389,7 +389,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
   <label class="f"><span>Anti-rimbalzo (ignora un secondo tocco troppo ravvicinato sulla stessa fascia)</span>
     <select id="iAnti"><option value="0">Disattivato</option><option value="80">80 ms (consigliato)</option><option value="150">150 ms</option><option value="250">250 ms (guanti)</option></select></label>
   <div class="info">
-    <b>Contapersone Sbarchi</b> · versione 1.8.2<br>
+    <b>Contapersone Sbarchi</b> · versione 1.8.3<br>
     Autore: ACC Giulio Torresi – Questura di Perugia<br>
     Suggerimenti: giulio.torresi@poliziadistato.it<br><br>
     I dati restano solo su questo telefono. Usa «Backup e ripristino» per passarli a un altro dispositivo (es. al cambio di team).
@@ -402,7 +402,7 @@ pre.prev{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 
   <details open><summary>1. Contare uno sbarco</summary>
     <ol>
-      <li>Nell'elenco premi <span class="k">+ NUOVO SBARCO</span>. Controlla luogo e ora di <b>inizio</b> sbarco (già compilata con l'ora attuale), poi <span class="k">INIZIA CONTEGGIO</span>.</li>
+      <li>Nell'elenco premi <span class="k">+ NUOVO SBARCO</span>. Controlla il luogo e premi <span class="k">INIZIA CONTEGGIO</span>. L'ora di <b>inizio sbarco</b> viene segnata al <b>primo tocco</b> su UOMO, DONNA o MINORE (si può correggere nel riepilogo).</li>
       <li>Lo schermo si divide in tre fasce: in alto <b>DONNA</b> (rosa, la più piccola), al centro <b>MINORE</b> (giallo: persone che sembrano avere meno di 18 anni, maschi o femmine), in basso <b>UOMO</b> (blu, la più grande, sotto il pollice). Tra le fasce ci sono <b>zone neutre a righe</b> dove il tocco non conta. Ordine e dimensioni si cambiano in Impostazioni.</li>
       <li>Tocca la fascia giusta per ogni persona che scende. Ogni categoria ha il suo <b>tono</b> (grave uomo, medio donna, acuto minore) e la sua <b>vibrazione</b> (uomo 1 impulso breve, donna 2 impulsi brevi, minore 1 impulso lungo; annulla 3 impulsi rapidi). Così capisci cosa hai contato senza guardare.</li>
       <li>In cima c'è sempre il <b>TOTALE</b> dello sbarco.</li>
@@ -645,7 +645,7 @@ function rLista(){
   $('#lList').innerHTML=L.length?L.map(s=>`
     <div class="cw"><button class="card${s.stato==='corso'?' live':s.stato==='confermare'?' wait':''}" data-id="${esc(s.id)}">
       <div class="t"><span class="nw">${esc(nome(s))}</span>${s.stato==='corso'?'<span class="tag">IN CORSO</span>':s.stato==='confermare'?'<span class="tag confermare">DA CONFERMARE</span>':''}</div>
-      <div class="m">${esc(fDT(s.inizio))}${s.fine?' – fine '+esc(fData(s.fine)===fData(s.inizio)?fOra(s.fine):fDT(s.fine)):''}${s.luogo?' · '+esc(s.luogo):''}${s.rif?' · '+esc(s.rif):''}${parti(s).length?' · '+(parti(s).length+1)+' operatori':''}</div>
+      <div class="m">${s.inizio?esc(fDT(s.inizio)):'inizio al primo conteggio'}${s.fine?' – fine '+esc(fData(s.fine)===fData(s.inizio)?fOra(s.fine):fDT(s.fine)):''}${s.luogo?' · '+esc(s.luogo):''}${s.rif?' · '+esc(s.rif):''}${parti(s).length?' · '+(parti(s).length+1)+' operatori':''}</div>
       <div class="chips"><span class="chip U">U ${T(s).U}</span><span class="chip D">D ${T(s).D}</span><span class="chip M">M ${T(s).M}</span></div>
       <div class="tot">${tot(s)}<small>totale</small></div>
     </button><button class="btn edit" data-ed="${esc(s.id)}">Riepilogo</button></div>`).join(''):`<div class="empty">Premi <b>NUOVO SBARCO</b> per iniziare a contare.</div>`;
@@ -659,14 +659,13 @@ $('#lUnisci').onclick=()=>unisciDaTesto(null);
 /* ---------- nuovo ---------- */
 function rNuovo(){
   $('#nLuogo').value=db.ultimoLuogo||'';
-  $('#nInizio').value=nowLocal();
   $('#nRif').value='';$('#nNote').value='';
 }
 $('#nForm').onsubmit=e=>{
   e.preventDefault();
   sblocca();
   const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:prossimoN(),
-    luogo:$('#nLuogo').value.trim(),inizio:$('#nInizio').value||nowLocal(),fine:'',
+    luogo:$('#nLuogo').value.trim(),inizio:'',fine:'',
     rif:$('#nRif').value.trim(),note:$('#nNote').value.trim(),U:0,D:0,M:0,log:[],parti:[],stato:'corso',creato:Date.now()};
   db.sbarchi.push(s);db.attivo=s.id;db.ultimoLuogo=s.luogo;save();
   go('conta',true);
@@ -691,6 +690,7 @@ function conta(c,band){
   if(t-lastHit[c]<(db.set.pioggia?Math.max(250,db.set.anti):db.set.anti))return;
   lastHit[c]=t;
   s[c]++;s.log.push([Date.now(),c,1]);
+  if(!s.inizio)s.inizio=nowLocal();   /* inizio sbarco = primo tocco su UOMO, DONNA o MINORE */
   if(s.stato!=='corso'){s.stato='corso';s.fine=''}
   segnale(c,s[c]);
   if(band){band.classList.add('hit');setTimeout(()=>band.classList.remove('hit'),110)}
@@ -1154,10 +1154,11 @@ $('#iProva').onclick=()=>{sblocca();const q=['U','D','M','X'];let i=0;const f=()
 /* ---------- esportazione, backup ---------- */
 const oggi=()=>nowLocal().slice(0,10);
 const RIGA='------------------------------';
+const giornoS=s=>{if(s.inizio)return s.inizio.slice(0,10);const d=new Date(s.creato||Date.now());return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 function rapporto(list,titolo){
   const L=[...list].sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||'')||a.n-b.n);
   const G=L.reduce((a,s)=>{const t=T(s);a.U+=t.U;a.D+=t.D;a.M+=t.M;return a},{U:0,D:0,M:0});
-  const d1=fData(L[0].inizio),d2=fData(L[L.length-1].inizio);
+  const d1=fData(giornoS(L[0])),d2=fData(giornoS(L[L.length-1]));
   const out=[titolo,d1===d2?`Data: ${d1}`:`Periodo: dal ${d1} al ${d2}`,`Numero sbarchi: ${L.length}`,''];
   L.forEach(s=>out.push(RIGA,riepilogo(s),''));
   out.push(RIGA,'RIEPILOGO GENERALE',`Sbarchi: ${L.length}`,`TOTALE UOMINI: ${G.U}`,`TOTALE DONNE: ${G.D}`,`TOTALE MINORI: ${G.M}`,`TOTALE PERSONE: ${G.U+G.D+G.M}`,'',`Rapporto generato il ${fDT(nowLocal())}`);
@@ -1166,7 +1167,7 @@ function rapporto(list,titolo){
 let rapSel={m:'g',g:''};
 function rapLista(){
   if(rapSel.m==='t')return db.sbarchi;
-  return db.sbarchi.filter(s=>(s.inizio||'').slice(0,10)===rapSel.g);
+  return db.sbarchi.filter(s=>giornoS(s)===rapSel.g);
 }
 function rRapporto(){
   if(!rapSel.g)rapSel.g=oggi();
